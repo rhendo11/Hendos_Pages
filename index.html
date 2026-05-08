@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hendo's Pages</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ffffff;
+    }
+
+    header h1 span {
+      color: #7c3aed;
+    }
+
+    header p {
+      margin-top: 10px;
+      color: #666;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .card {
+      background-color: #141414;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      text-decoration: none;
+      color: #e0e0e0;
+      transition: border-color 0.2s, transform 0.2s, background-color 0.2s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      border-color: #7c3aed;
+      background-color: #1a1a1a;
+      transform: translateY(-4px);
+      color: #fff;
+    }
+
+    .card .icon {
+      font-size: 2.4rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .card .label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .card.coming-soon {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    footer {
+      margin-top: 80px;
+      color: #333;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Hendo's <span>Pages</span></h1>
+    <p>A collection of tools &amp; apps</p>
+  </header>
+
+  <div class="grid">
+    <a class="card coming-soon" href="world-clock.html">
+      <span class="icon">🌍</span>
+      <span class="label">World Clock</span>
+    </a>
+    <a class="card coming-soon" href="currency-converter.html">
+      <span class="icon">💱</span>
+      <span class="label">Currency Converter</span>
+    </a>
+    <a class="card coming-soon" href="todo-list.html">
+      <span class="icon">✅</span>
+      <span class="label">To-Do List</span>
+    </a>
+    <a class="card coming-soon" href="resume.html">
+      <span class="icon">📄</span>
+      <span class="label">Resume</span>
+    </a>
+    <a class="card coming-soon" href="blackjack.html">
+      <span class="icon">🃏</span>
+      <span class="label">Blackjack</span>
+    </a>
+    <a class="card coming-soon" href="minesweeper.html">
+      <span class="icon">💣</span>
+      <span class="label">Minesweeper</span>
+    </a>
+    <a class="card coming-soon" href="calculator.html">
+      <span class="icon">🧮</span>
+      <span class="label">Calculator</span>
+    </a>
+    <a class="card coming-soon" href="calendar.html">
+      <span class="icon">📅</span>
+      <span class="label">Calendar</span>
+    </a>
+  </div>
+
+  <footer>more coming soon</footer>
+
+</body>
+</html>
