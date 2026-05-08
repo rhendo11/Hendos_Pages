@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator — Hendo's Pages</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0a0a;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    a.back {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      color: #444;
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+      z-index: 10;
+    }
+    a.back:hover { color: #7c3aed; }
+
+    .calc-wrapper { width: 100%; max-width: 460px; }
+
+    .calc-card {
+      background: linear-gradient(160deg, #181818, #111);
+      border: 1px solid #222;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    /* ── Display ── */
+    .display {
+      background: #080808;
+      border: 1px solid #1a1a1a;
+      border-radius: 14px;
+      padding: 14px 18px 12px;
+      margin-bottom: 14px;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+    .display .badge-row {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+    .mem-badge {
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+      color: #4a9a4a;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .mem-badge.on { opacity: 1; }
+    .mode-badge {
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      color: #555;
+    }
+    .expr-line {
+      font-size: 0.8rem;
+      color: #404040;
+      min-height: 16px;
+      word-break: break-all;
+      text-align: right;
+      width: 100%;
+      font-family: 'Courier New', monospace;
+      line-height: 1.4;
+    }
+    .result-line {
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: #fff;
+      word-break: break-all;
+      text-align: right;
+      width: 100%;
+      line-height: 1.2;
+      font-family: 'Courier New', monospace;
+      transition: font-size 0.1s;
+    }
+    .result-line.sm  { font-size: 1.6rem; }
+    .result-line.xs  { font-size: 1.1rem; }
+    @keyframes pulse { 0%{color:#a78bfa} 100%{color:#fff} }
+    .result-line.flash { animation: pulse 0.35s ease-out; }
+
+    /* ── Grid ── */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .divider {
+      grid-column: 1 / -1;
+      height: 1px;
+      background: #1e1e1e;
+      margin: 3px 0;
+    }
+
+    /* ── Buttons ── */
+    button {
+      border-radius: 10px;
+      border: 1px solid transparent;
+      height: 44px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: filter 0.1s, transform 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover  { filter: brightness(1.3); }
+    button:active { transform: scale(0.92); }
+
+    .btn-num  { background:#222; border-color:#2c2c2c; color:#eee; font-size:1rem; font-weight:500; }
+    .btn-op   { background:#1e1430; border-color:#2a1c40; color:#b39ddb; font-size:0.9rem; }
+    .btn-fn   { background:#121220; border-color:#1a1a30; color:#7878b0; font-size:0.76rem; }
+    .btn-eq   { background:linear-gradient(135deg,#7c3aed,#5b21b6); border-color:#8b46f5; color:#fff; font-size:1.1rem; font-weight:700; }
+    .btn-clr  { background:#200f0f; border-color:#3a1515; color:#f87171; }
+    .btn-mem  { background:#0d1a0d; border-color:#163016; color:#5cb85c; font-size:0.74rem; }
+    .btn-tog  { background:#151e15; border-color:#203020; color:#5cb85c; font-size:0.74rem; letter-spacing:1px; }
+    .btn-tog.rad { background:#151520; border-color:#20203a; color:#9090cc; }
+
+    .span2 { grid-column: span 2; }
+  </style>
+</head>
+<body>
+
+<a class="back" href="index.html">← back</a>
+
+<div class="calc-wrapper">
+  <div class="calc-card">
+
+    <div class="display">
+      <div class="badge-row">
+        <span class="mem-badge" id="mem-badge">M</span>
+        <span class="mode-badge" id="mode-badge">DEG</span>
+      </div>
+      <div class="expr-line"   id="expr-line"></div>
+      <div class="result-line" id="result-line">0</div>
+    </div>
+
+    <div class="btn-grid">
+
+      <!-- Mode + Memory -->
+      <button class="btn-tog" id="deg-rad-btn" onclick="toggleDegRad()">DEG</button>
+      <button class="btn-mem" onclick="memClear()">MC</button>
+      <button class="btn-mem" onclick="memRecall()">MR</button>
+      <button class="btn-mem" onclick="memAdd()">M+</button>
+      <button class="btn-mem" onclick="memSub()">M−</button>
+
+      <div class="divider"></div>
+
+      <!-- Trig -->
+      <button class="btn-fn" onclick="pFn('sin(','sin(')">sin</button>
+      <button class="btn-fn" onclick="pFn('cos(','cos(')">cos</button>
+      <button class="btn-fn" onclick="pFn('tan(','tan(')">tan</button>
+      <button class="btn-fn" onclick="pTok('(','(')">  (  </button>
+      <button class="btn-fn" onclick="pTok(')',')')">  )  </button>
+
+      <!-- Inv trig -->
+      <button class="btn-fn" onclick="pFn('sin⁻¹(','asin(')">sin⁻¹</button>
+      <button class="btn-fn" onclick="pFn('cos⁻¹(','acos(')">cos⁻¹</button>
+      <button class="btn-fn" onclick="pFn('tan⁻¹(','atan(')">tan⁻¹</button>
+      <button class="btn-fn" onclick="pPost('!','!')">n!</button>
+      <button class="btn-fn" onclick="pTok('%','%')">%</button>
+
+      <!-- Hyperbolic -->
+      <button class="btn-fn" onclick="pFn('sinh(','sinh(')">sinh</button>
+      <button class="btn-fn" onclick="pFn('cosh(','cosh(')">cosh</button>
+      <button class="btn-fn" onclick="pFn('tanh(','tanh(')">tanh</button>
+      <button class="btn-fn" onclick="pConst('π','Math.PI')">π</button>
+      <button class="btn-fn" onclick="pConst('℮','Math.E')">e</button>
+
+      <!-- Log / roots -->
+      <button class="btn-fn" onclick="pFn('log(','log10(')">log</button>
+      <button class="btn-fn" onclick="pFn('ln(','ln(')">ln</button>
+      <button class="btn-fn" onclick="pFn('√(','sqrt(')">√</button>
+      <button class="btn-fn" onclick="pFn('∛(','cbrt(')">∛</button>
+      <button class="btn-fn" onclick="pAns()">Ans</button>
+
+      <!-- Powers + combos -->
+      <button class="btn-fn" onclick="pPost('²','**2')">x²</button>
+      <button class="btn-fn" onclick="pPost('³','**3')">x³</button>
+      <button class="btn-fn" onclick="pTok('^','**')">xʸ</button>
+      <button class="btn-fn" onclick="pFn('nPr(','nPr(')">nPr</button>
+      <button class="btn-fn" onclick="pFn('nCr(','nCr(')">nCr</button>
+
+      <div class="divider"></div>
+
+      <!-- Clear row -->
+      <button class="btn-clr" onclick="allClear()">AC</button>
+      <button class="btn-op"  onclick="toggleSign()">+/−</button>
+      <button class="btn-op"  onclick="backspace()">⌫</button>
+      <button class="btn-op"  onclick="pTok('÷','/')">÷</button>
+      <button class="btn-op"  onclick="pTok('×','*')">×</button>
+
+      <!-- 7 8 9 -->
+      <button class="btn-num" onclick="pDigit('7')">7</button>
+      <button class="btn-num" onclick="pDigit('8')">8</button>
+      <button class="btn-num" onclick="pDigit('9')">9</button>
+      <button class="btn-op"  onclick="pTok('−','-')">−</button>
+      <button class="btn-op"  onclick="pTok('+','+')">+</button>
+
+      <!-- 4 5 6 -->
+      <button class="btn-num" onclick="pDigit('4')">4</button>
+      <button class="btn-num" onclick="pDigit('5')">5</button>
+      <button class="btn-num" onclick="pDigit('6')">6</button>
+      <button class="btn-num" onclick="pDot()">.</button>
+      <button class="btn-eq"  onclick="calculate()">=</button>
+
+      <!-- 1 2 3 0 -->
+      <button class="btn-num" onclick="pDigit('1')">1</button>
+      <button class="btn-num" onclick="pDigit('2')">2</button>
+      <button class="btn-num" onclick="pDigit('3')">3</button>
+      <button class="btn-num span2" onclick="pDigit('0')">0</button>
+
+    </div>
+
+    <button id="hist-toggle-btn" onclick="toggleHistory()"
+      style="width:100%;margin-top:10px;background:transparent;border:1px solid #1c1c1c;
+             border-radius:8px;color:#333;height:28px;font-size:0.7rem;cursor:pointer;
+             letter-spacing:2px;transition:color .2s,border-color .2s;font-family:inherit;"
+      onmouseover="this.style.color='#666';this.style.borderColor='#333'"
+      onmouseout="this.style.color='#333';this.style.borderColor='#1c1c1c'">
+      HISTORY ▾
+    </button>
+    <div id="hist-panel" style="max-height:0;overflow:hidden;transition:max-height .3s ease;">
+      <div id="hist-empty" style="padding:14px;text-align:center;color:#2a2a2a;font-size:0.75rem;letter-spacing:1px;">no history yet</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────
+  let tokens        = [];   // { d: display string, e: eval string }
+  let ans           = 0;
+  let memory        = 0;
+  let isRadians     = false;
+  let justEvaled    = false;
+  let lastResult    = '0';
+  let history       = [];
+  let histOpen      = false;
+
+  // ── DOM ────────────────────────────────────────────────────────
+  const exprEl     = document.getElementById('expr-line');
+  const resultEl   = document.getElementById('result-line');
+  const modeBadge  = document.getElementById('mode-badge');
+  const memBadge   = document.getElementById('mem-badge');
+  const degRadBtn  = document.getElementById('deg-rad-btn');
+  const histPanel  = document.getElementById('hist-panel');
+  const histEmpty  = document.getElementById('hist-empty');
+  const histBtn    = document.getElementById('hist-toggle-btn');
+
+  // ── Math helpers ───────────────────────────────────────────────
+  function factorial(n) {
+    n = Math.floor(n);
+    if (n < 0 || n > 170) return NaN;
+    if (n <= 1) return 1;
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+  function nPr(n, r) { return factorial(n) / factorial(n - r); }
+  function nCr(n, r) { return factorial(n) / (factorial(r) * factorial(n - r)); }
+
+  // Trig wrappers (degree/radian aware)
+  function sin(x)  { return Math.sin (isRadians ? x : x * Math.PI / 180); }
+  function cos(x)  { return Math.cos (isRadians ? x : x * Math.PI / 180); }
+  function tan(x)  { return Math.tan (isRadians ? x : x * Math.PI / 180); }
+  function asin(x) { const r = Math.asin(x); return isRadians ? r : r * 180 / Math.PI; }
+  function acos(x) { const r = Math.acos(x); return isRadians ? r : r * 180 / Math.PI; }
+  function atan(x) { const r = Math.atan(x); return isRadians ? r : r * 180 / Math.PI; }
+  const sinh = Math.sinh.bind(Math);
+  const cosh = Math.cosh.bind(Math);
+  const tanh = Math.tanh.bind(Math);
+  function log10(x) { return Math.log10(x); }
+  function ln(x)    { return Math.log(x);   }
+  function sqrt(x)  { return Math.sqrt(x);  }
+  function cbrt(x)  { return Math.cbrt(x);  }
+
+  // ── Evaluate ───────────────────────────────────────────────────
+  function dStr() { return tokens.map(t => t.d).join(''); }
+  function eStr() {
+    let s = tokens.map(t => t.e).join('');
+    s = s.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
+    s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+    return s;
+  }
+
+  function safeEval(str) {
+    return new Function(
+      'factorial','nPr','nCr',
+      'sin','cos','tan','asin','acos','atan',
+      'sinh','cosh','tanh','log10','ln','sqrt','cbrt',
+      `"use strict"; return (${str});`
+    )(factorial, nPr, nCr,
+      sin, cos, tan, asin, acos, atan,
+      sinh, cosh, tanh, log10, ln, sqrt, cbrt);
+  }
+
+  function fmt(n) {
+    if (isNaN(n))      return 'Error';
+    if (!isFinite(n))  return n > 0 ? '∞' : '-∞';
+    if (n === 0)       return '0';
+    const abs = Math.abs(n);
+    if (abs >= 1e15 || (abs > 0 && abs < 1e-9))
+      return n.toExponential(6).replace(/\.?0+(e)/, '$1');
+    return parseFloat(n.toPrecision(12)).toString();
+  }
+
+  // ── Display ────────────────────────────────────────────────────
+  function render() {
+    const ds = dStr();
+    exprEl.textContent = ds;
+    if (!ds) { resultEl.textContent = '0'; resultEl.className = 'result-line'; return; }
+    try {
+      const val = safeEval(eStr());
+      if (typeof val === 'number' && isFinite(val)) {
+        const s = fmt(val);
+        resultEl.textContent = s;
+        resultEl.className = 'result-line' + (s.length > 18 ? ' xs' : s.length > 12 ? ' sm' : '');
+      } else {
+        resultEl.textContent = lastResult;
+      }
+    } catch(_) {
+      resultEl.textContent = lastResult;
+    }
+  }
+
+  // ── Input handlers ─────────────────────────────────────────────
+  function pDigit(d) {
+    if (justEvaled) { tokens = []; justEvaled = false; }
+    tokens.push({ d, e: d });
+    render();
+  }
+
+  function pDot() {
+    if (justEvaled) { tokens = [{ d:'0', e:'0' }]; justEvaled = false; }
+    const ds = dStr();
+    const lastOpIdx = Math.max(
+      ds.lastIndexOf('+'), ds.lastIndexOf('−'), ds.lastIndexOf('×'),
+      ds.lastIndexOf('÷'), ds.lastIndexOf('('), ds.lastIndexOf('^')
+    );
+    if (ds.slice(lastOpIdx + 1).includes('.')) return;
+    tokens.push({ d:'.', e:'.' });
+    render();
+  }
+
+  function pTok(d, e) {
+    if (justEvaled) {
+      const isOp = '+-−×÷^'.includes(d);
+      tokens = isOp ? [{ d: lastResult, e: String(ans) }] : [];
+      justEvaled = false;
+    }
+    tokens.push({ d, e });
+    render();
+  }
+
+  function pFn(d, e) {
+    if (justEvaled) { tokens = []; justEvaled = false; }
+    tokens.push({ d, e });
+    render();
+  }
+
+  function pConst(d, e) {
+    if (justEvaled) { tokens = []; justEvaled = false; }
+    tokens.push({ d, e });
+    render();
+  }
+
+  function pPost(d, e) {
+    if (!tokens.length) return;
+    if (justEvaled) { tokens = [{ d: lastResult, e: String(ans) }]; justEvaled = false; }
+    tokens.push({ d, e });
+    render();
+  }
+
+  function pAns() {
+    if (justEvaled) { tokens = []; justEvaled = false; }
+    tokens.push({ d: 'Ans', e: String(ans) });
+    render();
+  }
+
+  // ── Operations ─────────────────────────────────────────────────
+  function allClear() {
+    tokens = []; justEvaled = false; lastResult = '0';
+    exprEl.textContent = '';
+    resultEl.textContent = '0';
+    resultEl.className = 'result-line';
+  }
+
+  function backspace() {
+    if (justEvaled) { allClear(); return; }
+    if (tokens.length) { tokens.pop(); render(); }
+    if (!tokens.length) { exprEl.textContent = ''; resultEl.textContent = '0'; resultEl.className = 'result-line'; }
+  }
+
+  function toggleSign() {
+    if (!tokens.length) return;
+    const ds = dStr(), es = eStr();
+    if (ds.startsWith('-(') && ds.endsWith(')')) {
+      tokens = [{ d: ds.slice(2, -1), e: es.slice(2, -1) }];
+    } else {
+      tokens = [{ d: `-(${ds})`, e: `-(${es})` }];
+    }
+    justEvaled = false;
+    render();
+  }
+
+  function calculate() {
+    if (!tokens.length) return;
+    const ds = dStr(), es = eStr();
+    try {
+      const val = safeEval(es);
+      if (val === undefined || val === null) throw new Error();
+      const s = fmt(val);
+
+      history.unshift({ expr: ds, result: s, value: isFinite(val) ? val : 0 });
+      if (history.length > 50) history.pop();
+      renderHistory();
+
+      ans = isFinite(val) ? val : 0;
+      lastResult = s;
+      justEvaled = true;
+
+      exprEl.textContent = ds + '  =';
+      resultEl.textContent = s;
+      resultEl.className = 'result-line' + (s.length > 18 ? ' xs' : s.length > 12 ? ' sm' : '');
+      resultEl.classList.remove('flash');
+      void resultEl.offsetWidth;
+      resultEl.classList.add('flash');
+      setTimeout(() => resultEl.classList.remove('flash'), 400);
+    } catch(_) {
+      exprEl.textContent = ds;
+      resultEl.textContent = 'Error';
+      resultEl.className = 'result-line';
+      tokens = []; justEvaled = false;
+    }
+  }
+
+  // ── Memory ─────────────────────────────────────────────────────
+  function currentVal() {
+    try {
+      if (!tokens.length) return parseFloat(lastResult) || 0;
+      const v = safeEval(eStr());
+      return isFinite(v) ? v : 0;
+    } catch(_) { return 0; }
+  }
+  function memClear()  { memory = 0; memBadge.classList.remove('on'); }
+  function memRecall() {
+    if (justEvaled) { tokens = []; justEvaled = false; }
+    tokens.push({ d: fmt(memory), e: String(memory) });
+    render();
+  }
+  function memAdd() { memory += currentVal(); memBadge.classList.toggle('on', memory !== 0); }
+  function memSub() { memory -= currentVal(); memBadge.classList.toggle('on', memory !== 0); }
+
+  // ── Deg / Rad ──────────────────────────────────────────────────
+  function toggleDegRad() {
+    isRadians = !isRadians;
+    const label = isRadians ? 'RAD' : 'DEG';
+    degRadBtn.textContent = label;
+    degRadBtn.classList.toggle('rad', isRadians);
+    modeBadge.textContent = label;
+  }
+
+  // ── History ────────────────────────────────────────────────────
+  function toggleHistory() {
+    histOpen = !histOpen;
+    histPanel.style.maxHeight = histOpen ? '200px' : '0';
+    histPanel.style.overflowY = histOpen ? 'auto' : 'hidden';
+    histBtn.textContent = histOpen ? 'HISTORY ▴' : 'HISTORY ▾';
+  }
+
+  function renderHistory() {
+    document.querySelectorAll('.hist-item').forEach(el => el.remove());
+    if (!history.length) { histEmpty.style.display = 'block'; return; }
+    histEmpty.style.display = 'none';
+    history.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      div.style.cssText = 'padding:8px 14px;border-bottom:1px solid #151515;cursor:pointer;border-radius:6px;';
+      div.innerHTML =
+        `<div style="font-size:0.72rem;color:#383838;font-family:'Courier New',monospace;">${esc(item.expr)}</div>` +
+        `<div style="font-size:0.95rem;color:#bbb;font-family:'Courier New',monospace;">${esc(item.result)}</div>`;
+      div.onmouseover = () => div.style.background = '#161616';
+      div.onmouseout  = () => div.style.background = 'transparent';
+      div.onclick = () => {
+        tokens = [{ d: item.result, e: String(item.value) }];
+        justEvaled = false;
+        render();
+      };
+      histPanel.insertBefore(div, histEmpty);
+    });
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Keyboard ───────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key;
+    if (k >= '0' && k <= '9') { pDigit(k); return; }
+    if (k === '.')  { pDot();                    return; }
+    if (k === '+')  { pTok('+','+');             return; }
+    if (k === '-')  { pTok('−','-');             return; }
+    if (k === '*')  { pTok('×','*');             return; }
+    if (k === '/')  { e.preventDefault(); pTok('÷','/'); return; }
+    if (k === '^')  { pTok('^','**');            return; }
+    if (k === '(')  { pTok('(','(');             return; }
+    if (k === ')')  { pTok(')',')')  ;           return; }
+    if (k === '%')  { pTok('%','%');             return; }
+    if (k === ',')  { pTok(',',',');             return; }
+    if (k === 'Enter' || k === '=') { calculate();  return; }
+    if (k === 'Backspace')          { backspace();   return; }
+    if (k === 'Escape')             { allClear();    return; }
+  });
+</script>
+</body>
+</html>
