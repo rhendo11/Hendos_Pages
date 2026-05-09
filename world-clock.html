@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Clock — Hendo's Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body { background: #06060f; color: #e0e0e0; font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.11; }
+    .orb-1 { width: 650px; height: 650px; background: radial-gradient(circle, #7c3aed, transparent 70%); top: -200px; left: -150px; animation: drift1 20s ease-in-out infinite alternate; }
+    .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, #2563eb, transparent 70%); bottom: -160px; right: -120px; animation: drift2 16s ease-in-out infinite alternate; }
+    @keyframes drift1 { to { transform: translate(70px, 50px) scale(1.18); } }
+    @keyframes drift2 { to { transform: translate(-50px, -70px) scale(1.14); } }
+
+    .container { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+    .back { color: rgba(255,255,255,0.25); text-decoration: none; font-size: 0.82rem; letter-spacing: 1px; transition: color 0.2s; }
+    .back:hover { color: #a78bfa; }
+    .page-title { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #60a5fa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* ── Search row ── */
+    .search-row { display: flex; gap: 10px; margin-bottom: 32px; }
+
+    .search-wrap { position: relative; flex: 1; max-width: 420px; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; opacity: 0.3; pointer-events: none; }
+    .search-input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 12px 16px 12px 40px; color: #e0e0e0; font-family: inherit; font-size: 0.88rem; outline: none; transition: border-color 0.2s; }
+    .search-input::placeholder { color: rgba(255,255,255,0.22); }
+    .search-input:focus { border-color: rgba(124,58,237,0.5); }
+
+    .suggestions { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: rgba(12,10,28,0.97); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; overflow: hidden; z-index: 50; display: none; }
+    .suggestions.show { display: block; }
+    .sug-item { padding: 11px 16px; cursor: pointer; font-size: 0.86rem; border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.15s; }
+    .sug-item:last-child { border-bottom: none; }
+    .sug-item:hover { background: rgba(124,58,237,0.18); }
+    .sug-city { color: rgba(255,255,255,0.82); }
+    .sug-tz { font-size: 0.72rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+    /* ── Clock grid ── */
+    .clock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+
+    .clock-card {
+      background: rgba(255,255,255,0.033);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 22px;
+      padding: 26px 22px 20px;
+      backdrop-filter: blur(16px);
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .clock-card.local { border-color: rgba(124,58,237,0.3); }
+    .clock-card.daytime  { --day-ind: rgba(251,191,36,0.15); }
+    .clock-card.nighttime { --day-ind: rgba(99,102,241,0.08); }
+
+    .remove-btn { position: absolute; top: 12px; right: 14px; background: none; border: none; color: rgba(255,255,255,0.15); cursor: pointer; font-size: 0.85rem; padding: 3px 6px; border-radius: 5px; transition: color 0.2s, background 0.2s; line-height: 1; }
+    .remove-btn:hover { color: #f87171; background: rgba(248,113,113,0.08); }
+
+    .local-badge { position: absolute; top: 13px; left: 16px; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); border-radius: 5px; padding: 2px 6px; }
+
+    .clock-city { font-size: 1rem; font-weight: 700; color: rgba(255,255,255,0.82); margin-bottom: 3px; margin-top: 8px; }
+    .clock-region { font-size: 0.7rem; color: rgba(255,255,255,0.28); letter-spacing: 0.06em; margin-bottom: 16px; }
+
+    .clock-time { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.04em; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .clock-time .ampm { font-size: 1rem; font-weight: 500; color: rgba(255,255,255,0.4); margin-left: 4px; vertical-align: super; }
+
+    .clock-date { font-size: 0.75rem; color: rgba(255,255,255,0.3); letter-spacing: 0.04em; margin-bottom: 10px; }
+
+    .clock-diff { font-size: 0.68rem; font-weight: 600; color: rgba(167,139,250,0.65); letter-spacing: 0.06em; }
+
+    .day-icon { font-size: 0.85rem; margin-right: 4px; }
+
+    @media (max-width: 520px) {
+      .clock-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .clock-card { padding: 20px 14px 16px; }
+      .clock-time { font-size: 2rem; }
+    }
+    @media (max-width: 360px) {
+      .clock-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+
+<div class="container">
+
+  <div class="topbar">
+    <a class="back" href="index.html">← back</a>
+    <span class="page-title">World Clock</span>
+    <span></span>
+  </div>
+
+  <div class="search-row">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="search" type="text" placeholder="Add a city..." autocomplete="off" spellcheck="false">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+  </div>
+
+  <div class="clock-grid" id="clock-grid"></div>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'hendos-worldclock';
+
+  const CITIES = [
+    { city: 'New York',     region: 'United States', tz: 'America/New_York' },
+    { city: 'Los Angeles',  region: 'United States', tz: 'America/Los_Angeles' },
+    { city: 'Chicago',      region: 'United States', tz: 'America/Chicago' },
+    { city: 'Denver',       region: 'United States', tz: 'America/Denver' },
+    { city: 'Phoenix',      region: 'United States', tz: 'America/Phoenix' },
+    { city: 'Honolulu',     region: 'United States', tz: 'Pacific/Honolulu' },
+    { city: 'Anchorage',    region: 'United States', tz: 'America/Anchorage' },
+    { city: 'London',       region: 'United Kingdom', tz: 'Europe/London' },
+    { city: 'Paris',        region: 'France',         tz: 'Europe/Paris' },
+    { city: 'Berlin',       region: 'Germany',        tz: 'Europe/Berlin' },
+    { city: 'Madrid',       region: 'Spain',          tz: 'Europe/Madrid' },
+    { city: 'Rome',         region: 'Italy',          tz: 'Europe/Rome' },
+    { city: 'Amsterdam',    region: 'Netherlands',    tz: 'Europe/Amsterdam' },
+    { city: 'Stockholm',    region: 'Sweden',         tz: 'Europe/Stockholm' },
+    { city: 'Zurich',       region: 'Switzerland',    tz: 'Europe/Zurich' },
+    { city: 'Moscow',       region: 'Russia',         tz: 'Europe/Moscow' },
+    { city: 'Istanbul',     region: 'Turkey',         tz: 'Europe/Istanbul' },
+    { city: 'Dubai',        region: 'UAE',            tz: 'Asia/Dubai' },
+    { city: 'Mumbai',       region: 'India',          tz: 'Asia/Kolkata' },
+    { city: 'Delhi',        region: 'India',          tz: 'Asia/Kolkata' },
+    { city: 'Colombo',      region: 'Sri Lanka',      tz: 'Asia/Colombo' },
+    { city: 'Bangkok',      region: 'Thailand',       tz: 'Asia/Bangkok' },
+    { city: 'Singapore',    region: 'Singapore',      tz: 'Asia/Singapore' },
+    { city: 'Hong Kong',    region: 'China',          tz: 'Asia/Hong_Kong' },
+    { city: 'Shanghai',     region: 'China',          tz: 'Asia/Shanghai' },
+    { city: 'Beijing',      region: 'China',          tz: 'Asia/Shanghai' },
+    { city: 'Tokyo',        region: 'Japan',          tz: 'Asia/Tokyo' },
+    { city: 'Seoul',        region: 'South Korea',    tz: 'Asia/Seoul' },
+    { city: 'Sydney',       region: 'Australia',      tz: 'Australia/Sydney' },
+    { city: 'Melbourne',    region: 'Australia',      tz: 'Australia/Melbourne' },
+    { city: 'Auckland',     region: 'New Zealand',    tz: 'Pacific/Auckland' },
+    { city: 'São Paulo',    region: 'Brazil',         tz: 'America/Sao_Paulo' },
+    { city: 'Buenos Aires', region: 'Argentina',      tz: 'America/Argentina/Buenos_Aires' },
+    { city: 'Mexico City',  region: 'Mexico',         tz: 'America/Mexico_City' },
+    { city: 'Toronto',      region: 'Canada',         tz: 'America/Toronto' },
+    { city: 'Vancouver',    region: 'Canada',         tz: 'America/Vancouver' },
+    { city: 'Cairo',        region: 'Egypt',          tz: 'Africa/Cairo' },
+    { city: 'Lagos',        region: 'Nigeria',        tz: 'Africa/Lagos' },
+    { city: 'Nairobi',      region: 'Kenya',          tz: 'Africa/Nairobi' },
+    { city: 'Johannesburg', region: 'South Africa',   tz: 'Africa/Johannesburg' },
+    { city: 'Riyadh',       region: 'Saudi Arabia',   tz: 'Asia/Riyadh' },
+    { city: 'Karachi',      region: 'Pakistan',       tz: 'Asia/Karachi' },
+    { city: 'Dhaka',        region: 'Bangladesh',     tz: 'Asia/Dhaka' },
+    { city: 'Jakarta',      region: 'Indonesia',      tz: 'Asia/Jakarta' },
+    { city: 'Taipei',       region: 'Taiwan',         tz: 'Asia/Taipei' },
+    { city: 'Kuala Lumpur', region: 'Malaysia',       tz: 'Asia/Kuala_Lumpur' },
+    { city: 'Manila',       region: 'Philippines',    tz: 'Asia/Manila' },
+    { city: 'Kathmandu',    region: 'Nepal',          tz: 'Asia/Kathmandu' },
+    { city: 'Tashkent',     region: 'Uzbekistan',     tz: 'Asia/Tashkent' },
+    { city: 'Athens',       region: 'Greece',         tz: 'Europe/Athens' },
+    { city: 'Warsaw',       region: 'Poland',         tz: 'Europe/Warsaw' },
+    { city: 'Prague',       region: 'Czech Republic', tz: 'Europe/Prague' },
+    { city: 'Vienna',       region: 'Austria',        tz: 'Europe/Vienna' },
+    { city: 'Helsinki',     region: 'Finland',        tz: 'Europe/Helsinki' },
+    { city: 'Oslo',         region: 'Norway',         tz: 'Europe/Oslo' },
+    { city: 'Copenhagen',   region: 'Denmark',        tz: 'Europe/Copenhagen' },
+    { city: 'Lisbon',       region: 'Portugal',       tz: 'Europe/Lisbon' },
+    { city: 'Dublin',       region: 'Ireland',        tz: 'Europe/Dublin' },
+    { city: 'Reykjavik',    region: 'Iceland',        tz: 'Atlantic/Reykjavik' },
+  ];
+
+  const DEFAULTS = ['America/New_York','Europe/London','Asia/Tokyo','Australia/Sydney'];
+
+  let clocks = [];
+  const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      clocks = saved || DEFAULTS;
+    } catch { clocks = DEFAULTS; }
+    if (!clocks.includes(localTz)) clocks.unshift(localTz);
+  }
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(clocks)); }
+
+  function cityForTz(tz) {
+    const match = CITIES.find(c => c.tz === tz);
+    if (match) return match;
+    const label = tz.split('/').pop().replace(/_/g, ' ');
+    return { city: label, region: tz.split('/')[0], tz };
+  }
+
+  function isDaytime(tz) {
+    const h = parseInt(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: tz }).format(new Date()));
+    return h >= 6 && h < 20;
+  }
+
+  function localOffsetStr(tz) {
+    const now = new Date();
+    const local = now.getTime();
+    const toMs  = (z) => {
+      const s = new Intl.DateTimeFormat('en-CA', { timeZone: z, hour: 'numeric', minute: 'numeric', hour12: false }).format(now);
+      const [h, m] = s.split(':').map(Number);
+      return h * 60 + m;
+    };
+    const diff = toMs(tz) - toMs(localTz);
+    if (diff === 0) return 'Same as local';
+    const sign = diff > 0 ? '+' : '−';
+    const abs  = Math.abs(diff);
+    const h    = Math.floor(abs / 60);
+    const m    = abs % 60;
+    return `${sign}${h}${m ? `:${String(m).padStart(2,'0')}` : ''}h from local`;
+  }
+
+  function renderClocks() {
+    const grid = document.getElementById('clock-grid');
+    grid.innerHTML = clocks.map(tz => {
+      const info   = cityForTz(tz);
+      const isLocal = tz === localTz;
+      const day    = isDaytime(tz);
+      const diffStr = isLocal ? 'Your local time' : localOffsetStr(tz);
+      return `
+        <div class="clock-card${isLocal ? ' local' : ''}${day ? ' daytime' : ' nighttime'}" data-tz="${tz}">
+          ${isLocal ? '<span class="local-badge">Local</span>' : ''}
+          ${!isLocal ? `<button class="remove-btn" onclick="removeClock('${tz}')" title="Remove">✕</button>` : ''}
+          <div class="clock-city">${info.city}</div>
+          <div class="clock-region">${info.region}</div>
+          <div class="clock-time" id="time-${tz.replace(/\//g,'_')}">--:--<span class="ampm"></span></div>
+          <div class="clock-date" id="date-${tz.replace(/\//g,'_')}">...</div>
+          <div class="clock-diff"><span class="day-icon">${day ? '☀️' : '🌙'}</span>${diffStr}</div>
+        </div>`;
+    }).join('');
+    tick();
+  }
+
+  function tick() {
+    const now = new Date();
+    clocks.forEach(tz => {
+      const key  = tz.replace(/\//g,'_');
+      const tEl  = document.getElementById(`time-${key}`);
+      const dEl  = document.getElementById(`date-${key}`);
+      if (!tEl) return;
+
+      const timeStr = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZone: tz }).format(now);
+      const [timePart, ampm] = timeStr.split(' ');
+      tEl.innerHTML = `${timePart}<span class="ampm">${ampm}</span>`;
+
+      const dateStr = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: tz }).format(now);
+      dEl.textContent = dateStr;
+    });
+  }
+
+  function removeClock(tz) {
+    clocks = clocks.filter(c => c !== tz);
+    save();
+    renderClocks();
+  }
+
+  function addClock(tz) {
+    if (!clocks.includes(tz)) {
+      clocks.push(tz);
+      save();
+      renderClocks();
+    }
+    searchEl.value = '';
+    hideSug();
+  }
+
+  // ── Search ─────────────────────────────────────────────────────
+  const searchEl = document.getElementById('search');
+  const sugEl    = document.getElementById('suggestions');
+  let debounce   = null;
+
+  searchEl.addEventListener('input', () => {
+    clearTimeout(debounce);
+    const q = searchEl.value.trim().toLowerCase();
+    if (q.length < 1) { hideSug(); return; }
+    debounce = setTimeout(() => showSug(q), 120);
+  });
+
+  document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) hideSug(); });
+  searchEl.addEventListener('keydown', e => { if (e.key === 'Escape') hideSug(); });
+
+  function showSug(q) {
+    const results = CITIES.filter(c =>
+      c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)
+    ).slice(0, 8);
+
+    if (!results.length) { hideSug(); return; }
+
+    sugEl.innerHTML = results.map(c => `
+      <div class="sug-item" data-tz="${c.tz}">
+        <div class="sug-city">${c.city}, ${c.region}</div>
+        <div class="sug-tz">${c.tz}</div>
+      </div>`).join('');
+
+    sugEl.querySelectorAll('.sug-item').forEach(el => {
+      el.addEventListener('click', () => addClock(el.dataset.tz));
+    });
+    sugEl.classList.add('show');
+  }
+
+  function hideSug() { sugEl.classList.remove('show'); sugEl.innerHTML = ''; }
+
+  load();
+  renderClocks();
+  setInterval(() => { tick(); }, 1000);
+</script>
+</body>
+</html>

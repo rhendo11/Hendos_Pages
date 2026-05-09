@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency — Hendo's Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #06060f; color: #e0e0e0; font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.11; }
+    .orb-1 { width: 650px; height: 650px; background: radial-gradient(circle, #7c3aed, transparent 70%); top: -200px; left: -150px; animation: drift1 20s ease-in-out infinite alternate; }
+    .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, #2563eb, transparent 70%); bottom: -160px; right: -120px; animation: drift2 16s ease-in-out infinite alternate; }
+    @keyframes drift1 { to { transform: translate(70px, 50px) scale(1.18); } }
+    @keyframes drift2 { to { transform: translate(-50px, -70px) scale(1.14); } }
+
+    .container { position: relative; z-index: 1; max-width: 660px; margin: 0 auto; padding: 28px 20px 80px; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+    .back { color: rgba(255,255,255,0.25); text-decoration: none; font-size: 0.82rem; letter-spacing: 1px; transition: color 0.2s; }
+    .back:hover { color: #a78bfa; }
+    .page-title { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #60a5fa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* ── Main converter card ── */
+    .converter-card {
+      background: rgba(255,255,255,0.033);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      margin-bottom: 16px;
+    }
+
+    .amount-row { margin-bottom: 20px; }
+
+    .amount-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.22); margin-bottom: 8px; }
+
+    .amount-input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
+      padding: 16px 20px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.8rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s;
+      letter-spacing: -0.02em;
+    }
+    .amount-input:focus { border-color: rgba(124,58,237,0.5); }
+
+    /* ── Currency row ── */
+    .currency-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .currency-wrap { flex: 1; position: relative; }
+
+    .currency-select {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: #e0e0e0;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      transition: border-color 0.2s;
+    }
+    .currency-select:focus { border-color: rgba(124,58,237,0.5); }
+    .currency-select option { background: #1a1030; }
+
+    .select-arrow { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.35; font-size: 0.8rem; }
+
+    .swap-btn {
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 50%;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: #a78bfa;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .swap-btn:hover { background: rgba(124,58,237,0.3); transform: rotate(180deg); }
+
+    /* ── Result ── */
+    .result-box {
+      background: rgba(124,58,237,0.08);
+      border: 1px solid rgba(124,58,237,0.18);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+
+    .result-from { font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-bottom: 6px; }
+    .result-value { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1; margin-bottom: 4px; }
+    .result-to { font-size: 0.8rem; color: rgba(167,139,250,0.6); }
+    .result-rate { font-size: 0.72rem; color: rgba(255,255,255,0.2); margin-top: 10px; }
+
+    /* ── Quick pairs ── */
+    .section-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.2); margin-bottom: 10px; padding-left: 2px; }
+
+    .pairs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .pair-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 30px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.35);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      letter-spacing: 0.04em;
+    }
+    .pair-btn:hover { background: rgba(124,58,237,0.18); border-color: rgba(124,58,237,0.35); color: #c4b5fd; }
+
+    /* ── Comparison grid ── */
+    .compare-card {
+      background: rgba(255,255,255,0.033);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(20px);
+    }
+
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+
+    .compare-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 14px 14px;
+    }
+    .compare-code { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(255,255,255,0.3); margin-bottom: 5px; }
+    .compare-name { font-size: 0.65rem; color: rgba(255,255,255,0.18); margin-bottom: 8px; }
+    .compare-val { font-size: 1.05rem; font-weight: 700; color: rgba(255,255,255,0.82); }
+
+    /* ── States ── */
+    .status-bar { text-align: center; font-size: 0.72rem; color: rgba(255,255,255,0.2); letter-spacing: 0.08em; margin-top: 16px; }
+
+    .loading-overlay {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(255,255,255,0.25);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 480px) {
+      .converter-card, .compare-card { padding: 20px; }
+      .amount-input { font-size: 1.4rem; }
+      .result-value { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+
+<div class="container">
+
+  <div class="topbar">
+    <a class="back" href="index.html">← back</a>
+    <span class="page-title">Currency</span>
+    <span></span>
+  </div>
+
+  <div id="main-content">
+    <div class="loading-overlay">Loading exchange rates...</div>
+  </div>
+
+</div>
+
+<script>
+  const API        = 'https://api.frankfurter.app';
+  const CACHE_KEY  = 'hendos-currency';
+  const CACHE_TTL  = 3600000; // 1 hour
+
+  const CURRENCIES = {
+    USD: 'US Dollar',        EUR: 'Euro',             GBP: 'British Pound',
+    JPY: 'Japanese Yen',     CAD: 'Canadian Dollar',  AUD: 'Australian Dollar',
+    CHF: 'Swiss Franc',      CNY: 'Chinese Yuan',     INR: 'Indian Rupee',
+    MXN: 'Mexican Peso',     BRL: 'Brazilian Real',   KRW: 'South Korean Won',
+    SGD: 'Singapore Dollar', HKD: 'Hong Kong Dollar', NOK: 'Norwegian Krone',
+    SEK: 'Swedish Krona',    DKK: 'Danish Krone',     NZD: 'New Zealand Dollar',
+    ZAR: 'South African Rand', AED: 'UAE Dirham',     SAR: 'Saudi Riyal',
+    THB: 'Thai Baht',        MYR: 'Malaysian Ringgit',IDR: 'Indonesian Rupiah',
+    TRY: 'Turkish Lira',     PLN: 'Polish Zloty',     CZK: 'Czech Koruna',
+    HUF: 'Hungarian Forint', PHP: 'Philippine Peso',  PKR: 'Pakistani Rupee',
+    ILS: 'Israeli Shekel',   CLP: 'Chilean Peso',     ARS: 'Argentine Peso',
+    EGP: 'Egyptian Pound',   NGN: 'Nigerian Naira',   VND: 'Vietnamese Dong',
+  };
+
+  const COMPARE_CURRENCIES = ['USD','EUR','GBP','JPY','CAD','AUD','CHF','CNY'];
+
+  const QUICK_PAIRS = [
+    ['USD','EUR'], ['USD','GBP'], ['USD','JPY'],
+    ['USD','CAD'], ['EUR','GBP'], ['GBP','JPY'],
+  ];
+
+  let rates  = {};
+  let base   = 'USD';
+  let fromC  = 'USD';
+  let toC    = 'EUR';
+  let amount = 1;
+  let updatedAt = null;
+
+  async function fetchRates() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.ts < CACHE_TTL) {
+        rates = cached.rates;
+        base  = cached.base;
+        updatedAt = new Date(cached.ts);
+        return true;
+      }
+    } catch {}
+
+    try {
+      const res  = await fetch(`${API}/latest`);
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      rates = { ...data.rates, [data.base]: 1 };
+      base  = data.base;
+      updatedAt = new Date();
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ rates, base, ts: Date.now() }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function convert(amount, from, to) {
+    if (from === to) return amount;
+    const inBase = amount / rates[from];
+    return inBase * rates[to];
+  }
+
+  function fmt(n, currency) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency', currency,
+      minimumFractionDigits: currency === 'JPY' || currency === 'KRW' || currency === 'IDR' || currency === 'VND' ? 0 : 2,
+      maximumFractionDigits: currency === 'JPY' || currency === 'KRW' || currency === 'IDR' || currency === 'VND' ? 0 : 4,
+    }).format(n);
+  }
+
+  function fmtCompact(n, currency) {
+    return new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: currency === 'JPY' || currency === 'KRW' ? 0 : 2,
+      maximumFractionDigits: currency === 'JPY' || currency === 'KRW' ? 0 : 2,
+    }).format(n);
+  }
+
+  function buildOptions() {
+    return Object.entries(CURRENCIES).map(([code, name]) =>
+      `<option value="${code}">${code} — ${name}</option>`
+    ).join('');
+  }
+
+  function render() {
+    document.getElementById('main-content').innerHTML = `
+      <div class="converter-card">
+        <div class="amount-row">
+          <div class="amount-label">Amount</div>
+          <input class="amount-input" id="amount-input" type="number" value="${amount}" min="0" step="any">
+        </div>
+
+        <div class="currency-row">
+          <div class="currency-wrap">
+            <select class="currency-select" id="from-select">${buildOptions()}</select>
+            <span class="select-arrow">▾</span>
+          </div>
+          <button class="swap-btn" id="swap-btn">⇄</button>
+          <div class="currency-wrap">
+            <select class="currency-select" id="to-select">${buildOptions()}</select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-from" id="result-from"></div>
+          <div class="result-value" id="result-value"></div>
+          <div class="result-to" id="result-to"></div>
+          <div class="result-rate" id="result-rate"></div>
+        </div>
+      </div>
+
+      <div class="section-label">Quick pairs</div>
+      <div class="pairs">
+        ${QUICK_PAIRS.map(([f,t]) => `<button class="pair-btn" data-from="${f}" data-to="${t}">${f} / ${t}</button>`).join('')}
+      </div>
+
+      <div class="section-label">Compare ${amount} <span id="compare-base-label"></span></div>
+      <div class="compare-card">
+        <div class="compare-grid" id="compare-grid"></div>
+      </div>
+
+      <div class="status-bar" id="status-bar"></div>
+    `;
+
+    document.getElementById('from-select').value = fromC;
+    document.getElementById('to-select').value   = toC;
+
+    document.getElementById('amount-input').addEventListener('input', e => {
+      amount = parseFloat(e.target.value) || 0;
+      updateResult();
+    });
+    document.getElementById('from-select').addEventListener('change', e => { fromC = e.target.value; updateResult(); });
+    document.getElementById('to-select').addEventListener('change',   e => { toC   = e.target.value; updateResult(); });
+    document.getElementById('swap-btn').addEventListener('click', () => {
+      [fromC, toC] = [toC, fromC];
+      document.getElementById('from-select').value = fromC;
+      document.getElementById('to-select').value   = toC;
+      updateResult();
+    });
+
+    document.querySelectorAll('.pair-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fromC = btn.dataset.from;
+        toC   = btn.dataset.to;
+        document.getElementById('from-select').value = fromC;
+        document.getElementById('to-select').value   = toC;
+        updateResult();
+      });
+    });
+
+    updateResult();
+  }
+
+  function updateResult() {
+    const result = convert(amount, fromC, toC);
+    const rate   = convert(1, fromC, toC);
+
+    document.getElementById('result-from').textContent = `${amount} ${fromC} =`;
+    document.getElementById('result-value').textContent = fmtCompact(result, toC);
+    document.getElementById('result-to').textContent   = CURRENCIES[toC] || toC;
+    document.getElementById('result-rate').textContent = `1 ${fromC} = ${rate.toFixed(4)} ${toC}`;
+    document.getElementById('compare-base-label').textContent = fromC;
+
+    const grid = document.getElementById('compare-grid');
+    grid.innerHTML = COMPARE_CURRENCIES.filter(c => c !== fromC).map(c => {
+      const val = convert(amount, fromC, c);
+      return `
+        <div class="compare-item">
+          <div class="compare-code">${c}</div>
+          <div class="compare-name">${CURRENCIES[c]}</div>
+          <div class="compare-val">${fmtCompact(val, c)}</div>
+        </div>`;
+    }).join('');
+
+    if (updatedAt) {
+      document.getElementById('status-bar').textContent =
+        `Rates updated ${updatedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+    }
+  }
+
+  (async () => {
+    const ok = await fetchRates();
+    if (!ok) {
+      document.getElementById('main-content').innerHTML =
+        `<div class="loading-overlay">⚠️ Could not load exchange rates.<br><small>Check your connection and refresh.</small></div>`;
+      return;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
