@@ -7,6 +7,7 @@ A curated collection of single-page tools and apps built with vanilla HTML5, CSS
 | App | File | Status |
 |-----|------|--------|
 | Calculator | calculator.html | ✅ Live |
+| AskHendo | askhendo.html | ✅ Live |
 | Weather | weather.html | 🔜 Coming soon |
 | Notes | notes.html | 🔜 Coming soon |
 | Pomodoro Timer | pomodoro.html | 🔜 Coming soon |
