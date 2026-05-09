@@ -4,143 +4,342 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hendo's Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background-color: #0a0a0a;
+      background: #06060f;
       color: #e0e0e0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Inter', sans-serif;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 20px;
+      overflow-x: hidden;
     }
 
+    /* ── Aurora background ── */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.13;
+    }
+    .orb-1 {
+      width: 750px; height: 750px;
+      background: radial-gradient(circle, #7c3aed, transparent 70%);
+      top: -220px; left: -180px;
+      animation: drift1 20s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 550px; height: 550px;
+      background: radial-gradient(circle, #2563eb, transparent 70%);
+      bottom: -180px; right: -120px;
+      animation: drift2 16s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, #0ea5e9, transparent 70%);
+      top: 40%; left: 55%;
+      animation: drift3 22s ease-in-out infinite alternate;
+      opacity: 0.08;
+    }
+    @keyframes drift1 { to { transform: translate(90px, 70px) scale(1.18); } }
+    @keyframes drift2 { to { transform: translate(-70px, -90px) scale(1.12); } }
+    @keyframes drift3 { to { transform: translate(-120px, 70px) scale(1.15); } }
+
+    /* ── Layout ── */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 28px 80px;
+    }
+
+    /* ── Header ── */
     header {
       text-align: center;
-      margin-bottom: 60px;
+      margin-bottom: 80px;
     }
 
-    header h1 {
-      font-size: 3rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: #ffffff;
+    .greeting {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+      margin-bottom: 24px;
     }
 
-    header h1 span {
-      color: #7c3aed;
+    .site-title {
+      font-size: clamp(3.2rem, 8vw, 6rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 35%, #818cf8 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 18px;
     }
 
-    header p {
-      margin-top: 10px;
-      color: #666;
-      font-size: 1rem;
-      letter-spacing: 1px;
+    .site-subtitle {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.28);
+      font-weight: 400;
+      letter-spacing: 0.06em;
     }
 
+    .clock-line {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.15);
+      letter-spacing: 0.12em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule {
+      width: 50px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(124,58,237,0.7), transparent);
+      margin: 32px auto 0;
+    }
+
+    /* ── Grid ── */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 20px;
-      width: 100%;
-      max-width: 1000px;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 14px;
     }
 
+    /* ── Cards ── */
     .card {
-      background-color: #141414;
-      border: 1px solid #222;
-      border-radius: 12px;
-      padding: 30px 20px;
+      position: relative;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 22px;
+      padding: 34px 16px 26px;
       text-align: center;
       text-decoration: none;
-      color: #e0e0e0;
-      transition: border-color 0.2s, transform 0.2s, background-color 0.2s;
+      color: rgba(255,255,255,0.8);
       cursor: pointer;
+      overflow: hidden;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transition:
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        color 0.3s ease;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255,255,255,0.07) 0%, transparent 55%);
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
     }
 
     .card:hover {
-      border-color: #7c3aed;
-      background-color: #1a1a1a;
-      transform: translateY(-4px);
+      transform: translateY(-10px) scale(1.03);
+      background: rgba(255,255,255,0.055);
+      border-color: rgba(124,58,237,0.5);
+      box-shadow:
+        0 28px 70px rgba(124,58,237,0.2),
+        0 0 0 1px rgba(124,58,237,0.18),
+        inset 0 1px 0 rgba(255,255,255,0.1);
       color: #fff;
     }
+    .card:hover::before { opacity: 1; }
 
     .card .icon {
-      font-size: 2.4rem;
-      margin-bottom: 14px;
+      font-size: 2.8rem;
       display: block;
+      margin-bottom: 16px;
+      transition:
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.3s ease;
+      filter: drop-shadow(0 0 10px rgba(124,58,237,0.3));
+    }
+    .card:hover .icon {
+      transform: scale(1.18) translateY(-2px);
+      filter: drop-shadow(0 0 22px rgba(124,58,237,0.65));
     }
 
     .card .label {
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    .card.coming-soon {
-      opacity: 0.35;
+    /* Coming soon */
+    .card.soon {
+      opacity: 0.32;
       cursor: default;
       pointer-events: none;
     }
 
+    .soon-tag {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+
+    /* ── Footer ── */
     footer {
-      margin-top: 80px;
-      color: #333;
-      font-size: 0.8rem;
-      letter-spacing: 1px;
+      text-align: center;
+      margin-top: 72px;
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.1);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .container { padding: 60px 18px 60px; }
+      header { margin-bottom: 52px; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .card { padding: 24px 10px 18px; border-radius: 16px; }
+      .card .icon { font-size: 2rem; margin-bottom: 10px; }
+      .card .label { font-size: 0.68rem; }
     }
   </style>
 </head>
 <body>
 
+<div class="aurora">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="container">
+
   <header>
-    <h1>Hendo's <span>Pages</span></h1>
-    <p>A collection of tools &amp; apps</p>
+    <p class="greeting" id="greeting"></p>
+    <h1 class="site-title">Hendo's Pages</h1>
+    <p class="site-subtitle">A curated collection of tools &amp; experiences</p>
+    <p class="clock-line" id="clock"></p>
+    <div class="rule"></div>
   </header>
 
   <div class="grid">
-    <a class="card coming-soon" href="world-clock.html">
-      <span class="icon">🌍</span>
-      <span class="label">World Clock</span>
-    </a>
-    <a class="card coming-soon" href="currency-converter.html">
-      <span class="icon">💱</span>
-      <span class="label">Currency Converter</span>
-    </a>
-    <a class="card coming-soon" href="todo-list.html">
-      <span class="icon">✅</span>
-      <span class="label">To-Do List</span>
-    </a>
-    <a class="card coming-soon" href="resume.html">
-      <span class="icon">📄</span>
-      <span class="label">Resume</span>
-    </a>
-    <a class="card coming-soon" href="blackjack.html">
-      <span class="icon">🃏</span>
-      <span class="label">Blackjack</span>
-    </a>
-    <a class="card coming-soon" href="solitaire.html">
-      <span class="icon">♠️</span>
-      <span class="label">Solitaire</span>
-    </a>
+
     <a class="card" href="calculator.html">
       <span class="icon">🧮</span>
       <span class="label">Calculator</span>
     </a>
-    <a class="card coming-soon" href="calendar.html">
+
+    <a class="card soon" href="weather.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">🌤️</span>
+      <span class="label">Weather</span>
+    </a>
+
+    <a class="card soon" href="notes.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">📝</span>
+      <span class="label">Notes</span>
+    </a>
+
+    <a class="card soon" href="pomodoro.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">⏱️</span>
+      <span class="label">Pomodoro</span>
+    </a>
+
+    <a class="card soon" href="todo-list.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">✅</span>
+      <span class="label">To-Do List</span>
+    </a>
+
+    <a class="card soon" href="world-clock.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">🌍</span>
+      <span class="label">World Clock</span>
+    </a>
+
+    <a class="card soon" href="currency-converter.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">💱</span>
+      <span class="label">Currency</span>
+    </a>
+
+    <a class="card soon" href="calendar.html">
+      <span class="soon-tag">Soon</span>
       <span class="icon">📅</span>
       <span class="label">Calendar</span>
     </a>
+
+    <a class="card soon" href="blackjack.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">🃏</span>
+      <span class="label">Blackjack</span>
+    </a>
+
+    <a class="card soon" href="solitaire.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">♠️</span>
+      <span class="label">Solitaire</span>
+    </a>
+
+    <a class="card soon" href="resume.html">
+      <span class="soon-tag">Soon</span>
+      <span class="icon">📄</span>
+      <span class="label">Resume</span>
+    </a>
+
   </div>
 
-  <footer>more coming soon</footer>
+  <footer>more on the way</footer>
+
+</div>
+
+<script>
+  function updateGreeting() {
+    const h = new Date().getHours();
+    const greet = h < 12 ? 'Good Morning, Ryan'
+                : h < 17 ? 'Good Afternoon, Ryan'
+                : h < 21 ? 'Good Evening, Ryan'
+                :           'Good Night, Ryan';
+    document.getElementById('greeting').textContent = greet;
+  }
+
+  function updateClock() {
+    const now  = new Date();
+    const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('clock').textContent = `${date}  ·  ${time}`;
+  }
+
+  updateGreeting();
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
 
 </body>
 </html>
