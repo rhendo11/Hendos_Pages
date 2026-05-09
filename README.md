@@ -10,7 +10,7 @@ A curated collection of single-page tools and apps built with vanilla HTML5, CSS
 | AskHendo | askhendo.html | ✅ Live |
 | Weather | weather.html | ✅ Live |
 | Notes | notes.html | ✅ Live |
-| Pomodoro Timer | pomodoro.html | 🔜 Coming soon |
+| Pomodoro Timer | pomodoro.html | ✅ Live |
 | To-Do List | todo-list.html | 🔜 Coming soon |
 | World Clock | world-clock.html | 🔜 Coming soon |
 | Currency Converter | currency-converter.html | 🔜 Coming soon |
