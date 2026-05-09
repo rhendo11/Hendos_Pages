@@ -510,13 +510,22 @@
     micBtn.classList.remove('disabled');
   }
 
+  function stripMarkdown(text) {
+    return text
+      .replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/\*(.+?)\*/g, '$1')
+      .replace(/_(.+?)_/g, '$1')
+      .replace(/`(.+?)`/g, '$1')
+      .replace(/#+\s/g, '');
+  }
+
   // ── ElevenLabs TTS ────────────────────────────────────────────
   async function speakText(text) {
     try {
       const res = await fetch(`${WORKER}/speak`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text: stripMarkdown(text) }),
       });
 
       if (!res.ok) throw new Error('speak failed');
