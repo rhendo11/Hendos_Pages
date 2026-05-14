@@ -8,6 +8,29 @@ All notable changes to Hendo's Pages are documented here.
 
 ---
 
+## 2026-05-14 — Weather App Rebuild
+
+### Changed
+- `apps/weather.html`: Complete ground-up rewrite with professional-grade features
+
+### Added
+- **Leaflet.js interactive map** — CartoDB Dark Matter tiles matching the site's `#06060f` aesthetic
+- **RainViewer animated radar** — real-time radar frames from the last ~90 minutes, 600ms/frame animation
+- **Satellite infrared layer** — toggle between Radar / Satellite / Off; layers animate in sync
+- **Play/pause + timeline scrubber** — click any position on the scrubber to seek to that radar frame
+- **Floating conditions overlay** on the map: temperature, condition, city name, feels like, humidity
+- **NWS severe weather alert banner** — auto-fetched for US locations; color-coded by severity
+- **24-hour rain probability chart** — bar chart with percent labels, highlights current hour
+- **24-hour horizontal hourly scroll** — time, icon, temp; touch/drag scrollable on mobile
+- **8-metric conditions grid** — Wind, Humidity, UV Index, Air Quality (AQI), Pressure, Visibility, Dew Point, Feels Like
+- **7-day forecast** with temperature range bars (visual min/max gradient)
+- **°F/°C + mph/km/h toggle** — persisted to `hendos-weather-unit`
+- **City search autocomplete** via Open-Meteo Geocoding API
+- **Auto-geolocation** on first load via browser `navigator.geolocation`
+- Theme loader + `viewport-fit=cover` + safe area insets for mobile
+
+---
+
 ## 2026-05-14 — Command Center Dashboard
 
 ### Added
