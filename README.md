@@ -13,7 +13,7 @@ A curated collection of tools, apps, and experiences — built entirely with van
 | App | File | Status | Description |
 |-----|------|--------|-------------|
 | Calculator | apps/calculator.html | ✅ Live | Full scientific calculator with token-based expression engine, memory, history, deg/rad toggle, and keyboard support |
-| Weather | apps/weather.html | ✅ Live | Real-time weather using Open-Meteo — current conditions, 24-hour hourly, 7-day forecast, city search, °F/°C toggle |
+| Weather | apps/weather.html | ✅ Live | Real-time weather with animated radar map (RainViewer + Leaflet), satellite toggle, NWS alerts, 24h chart, 8-metric grid, 7-day forecast |
 | Notes | apps/notes.html | ✅ Live | Split-pane note editor with auto-save, localStorage persistence, full-text search, and mobile panel navigation |
 | Pomodoro | apps/pomodoro.html | ✅ Live | Pomodoro timer with SVG progress ring, Work/Break/Long Break modes, session tracking, audio chime, and browser notifications |
 | AskHendo | apps/askhendo.html | ✅ Live | AI voice assistant powered by Claude Haiku + ElevenLabs TTS, with conversation history, keyboard shortcuts, and persistence |
@@ -108,12 +108,17 @@ Every app shares the same visual language, defined in `shared/css/base.css`.
 Token-based expression engine — each button press pushes a `{display, eval}` token pair. `safeEval()` wraps `new Function()` with injected math helpers: `factorial`, `nPr`, `nCr`, `sin`/`cos`/`tan` (deg/rad aware), inverse trig, hyperbolic, `log`, `ln`, `sqrt`, `cbrt`. Live preview updates on every keystroke. Scrollable calculation history.
 
 ### Weather
-Three free APIs, no key required:
-- **Open-Meteo** (`api.open-meteo.com`) — forecast data
-- **Open-Meteo Geocoding** (`geocoding-api.open-meteo.com`) — city search
+Five free APIs + one CDN library, no key required:
+- **Open-Meteo** (`api.open-meteo.com`) — current conditions, hourly, 7-day, air quality (AQI)
+- **Open-Meteo Geocoding** (`geocoding-api.open-meteo.com`) — city search autocomplete
 - **Nominatim** (`nominatim.openstreetmap.org`) — reverse geocoding (lat/lon → city name)
+- **RainViewer** (`api.rainviewer.com/public/weather-maps.json`) — animated radar + satellite tile paths
+- **NWS** (`api.weather.gov/alerts/active`) — US severe weather alerts
+- **Leaflet.js** (CDN) — interactive map; **CartoDB Dark Matter** tiles for dark-mode base map
 
-WMO weather codes mapped to emoji/labels. Visibility in meters → miles. UV index labeled Low → Extreme.
+**Radar animation:** RainViewer returns an array of past frame paths (last ~90 min). Each frame is a Leaflet TileLayer loaded at startup. `setInterval` cycles through layers at 600ms/frame; scrubber seeks by index.
+
+WMO weather codes mapped to emoji/labels. UV index labeled Low → Extreme. AQI: 0–50 Good → 200+ Hazardous.
 
 ### Notes
 JSON array in `localStorage` (`hendos-notes`). Each note: `{ id, title, body, created, updated }`. Auto-save debounced 600ms. List re-sorts by `updated` DESC on every save. Mobile: sidebar and editor toggle as full-width panels.
