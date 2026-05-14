@@ -428,7 +428,7 @@
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://carto.com/">CartoDB</a> &copy; <a href="https://openstreetmap.org">OSM</a>',
       subdomains: 'abcd', maxZoom: 19
     }).addTo(map);
@@ -449,15 +449,19 @@
       radarFrames = data.radar.past;
       satFrames   = data.satellite?.infrared || [];
 
+      const transparentTile = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
       radarLayers = radarFrames.map(f =>
         L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-          opacity: 0.65, tileSize: 256, pane: 'weatherOverlay', crossOrigin: ''
+          opacity: 0.65, tileSize: 256, pane: 'weatherOverlay',
+          crossOrigin: '', errorTileUrl: transparentTile
         })
       );
 
       satLayers = satFrames.map(f =>
         L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/0/0_0.png`, {
-          opacity: 0.6, tileSize: 256, pane: 'weatherOverlay', crossOrigin: ''
+          opacity: 0.6, tileSize: 256, pane: 'weatherOverlay',
+          crossOrigin: '', errorTileUrl: transparentTile
         })
       );
 
