@@ -8,6 +8,24 @@ All notable changes to Hendo's Pages are documented here.
 
 ---
 
+## 2026-05-14 — Theming System
+
+### Added
+- 5 hand-crafted themes: Midnight (purple), Eclipse (crimson), Forest (emerald), Ocean (cyan), Ember (amber)
+- Auto theme mode — picks theme automatically based on time of day (morning=Ember, day=Ocean, evening=Midnight, night=Eclipse)
+- Custom colour picker — any hex colour generates a full site palette via HSL colour math
+- Live hover preview — hovering a theme option previews it on the entire page before committing
+- Cinematic aurora morphing — `@property` typed CSS variables enable smooth 600ms colour transitions on orb backgrounds
+- Zero-flash theme loader — inline script in `<head>` applies theme before first paint
+- Floating theme switcher UI (bottom-right) with palette icon button, slide-up panel, colour wheel
+
+### Changed
+- `shared/css/base.css`: `@property` declarations for 7 key colour variables; 5 `[data-theme]` blocks; body/orb transitions
+- `shared/js/utils.js`: Full `Theme` object with `get`, `set`, `apply`, `applyCustom`, `generatePalette`, colour math helpers
+- `index.html`: Linked `shared/css/base.css`; all hardcoded `#7c3aed` values replaced with CSS variables
+
+---
+
 ## 2026-05-14
 
 ### Added
