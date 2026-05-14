@@ -54,7 +54,7 @@
     .site-title {
       font-size: clamp(3.2rem, 8vw, 6rem);
       font-weight: 900;
-      line-height: 1;
+      line-height: 1.15;
       letter-spacing: -0.04em;
       background: linear-gradient(135deg, #ffffff 0%, var(--accent-lighter) 35%, var(--accent-light) 65%, #38bdf8 100%);
       -webkit-background-clip: text;
@@ -169,6 +169,21 @@
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 5px;
       padding: 2px 5px;
+    }
+
+    /* ── AI badge ── */
+    .ai-tag {
+      position: absolute;
+      top: 13px; right: 13px;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      border-radius: 5px;
+      padding: 2px 5px;
+      transition: border-color 0.3s, color 0.3s;
     }
 
     /* ── Footer ── */
@@ -670,6 +685,12 @@
   </div>
 
   <div class="grid">
+
+    <a class="app-card" href="apps/daily-brief.html">
+      <span class="ai-tag">AI</span>
+      <span class="icon">☀️</span>
+      <span class="label">Daily Brief</span>
+    </a>
 
     <a class="app-card" href="apps/calculator.html">
       <span class="icon">🧮</span>
