@@ -428,7 +428,7 @@
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/dark_matter/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://carto.com/">CartoDB</a> &copy; <a href="https://openstreetmap.org">OSM</a>',
       subdomains: 'abcd', maxZoom: 19
     }).addTo(map);
@@ -549,12 +549,17 @@
      Geolocation + data load
      ════════════════════════════════════ */
   async function geolocate() {
-    if (!navigator.geolocation) { await loadWeather(39.5, -98.35, 'United States'); return; }
+    if (!navigator.geolocation) {
+      await loadWeather(39.5, -98.35, 'United States');
+      loadRainViewer();
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
       async pos => {
         const { latitude: lat, longitude: lon } = pos.coords;
         currentLat = lat; currentLon = lon;
         map.flyTo([lat, lon], 8, { duration: 1.8 });
+        map.once('moveend', loadRainViewer);
         placeMarker(lat, lon);
         try {
           const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
@@ -563,7 +568,10 @@
           await loadWeather(lat, lon, city);
         } catch { await loadWeather(lat, lon, ''); }
       },
-      async () => { await loadWeather(39.5, -98.35, 'United States'); }
+      async () => {
+        await loadWeather(39.5, -98.35, 'United States');
+        loadRainViewer();
+      }
     );
   }
 
@@ -825,7 +833,6 @@
      Init
      ════════════════════════════════════ */
   initMap();
-  loadRainViewer();
   geolocate();
 </script>
 
