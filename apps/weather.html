@@ -428,9 +428,9 @@
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://carto.com/">CartoDB</a> &copy; <a href="https://openstreetmap.org">OSM</a>',
-      subdomains: 'abcd', maxZoom: 19, detectRetina: false
+      subdomains: 'abcd', maxZoom: 19
     }).addTo(map);
 
     map.createPane('weatherOverlay');
@@ -452,8 +452,8 @@
       const transparentTile = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
       radarLayers = radarFrames.map(f =>
-        L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/6/1_1.png`, {
-          opacity: 0.5, tileSize: 256, pane: 'weatherOverlay',
+        L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+          opacity: 0.65, tileSize: 256, pane: 'weatherOverlay',
           crossOrigin: '', errorTileUrl: transparentTile
         })
       );
