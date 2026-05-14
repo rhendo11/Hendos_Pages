@@ -549,17 +549,12 @@
      Geolocation + data load
      ════════════════════════════════════ */
   async function geolocate() {
-    if (!navigator.geolocation) {
-      await loadWeather(39.5, -98.35, 'United States');
-      loadRainViewer();
-      return;
-    }
+    if (!navigator.geolocation) { await loadWeather(39.5, -98.35, 'United States'); return; }
     navigator.geolocation.getCurrentPosition(
       async pos => {
         const { latitude: lat, longitude: lon } = pos.coords;
         currentLat = lat; currentLon = lon;
         map.flyTo([lat, lon], 8, { duration: 1.8 });
-        map.once('moveend', loadRainViewer);
         placeMarker(lat, lon);
         try {
           const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
@@ -568,10 +563,7 @@
           await loadWeather(lat, lon, city);
         } catch { await loadWeather(lat, lon, ''); }
       },
-      async () => {
-        await loadWeather(39.5, -98.35, 'United States');
-        loadRainViewer();
-      }
+      async () => { await loadWeather(39.5, -98.35, 'United States'); }
     );
   }
 
@@ -833,6 +825,7 @@
      Init
      ════════════════════════════════════ */
   initMap();
+  loadRainViewer();
   geolocate();
 </script>
 
