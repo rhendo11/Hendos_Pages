@@ -4,6 +4,7 @@ A curated collection of tools, apps, and experiences — built entirely with van
 
 **Live site:** https://rhendo.gitlab.io/hendos-pages/
 **GitLab:** https://gitlab.com/RHendo/hendos-pages
+**Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
