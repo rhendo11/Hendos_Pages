@@ -8,6 +8,23 @@ All notable changes to Hendo's Pages are documented here.
 
 ---
 
+## 2026-05-14 — Daily Brief
+
+### Added
+- `apps/daily-brief.html`: AI-powered cinematic daily brief — full-screen, no chrome
+- **Weather-reactive aurora** — orb colors shift to match conditions: clear=cyan-blue, rain=indigo, snow=cyan-white, storm=red-orange, fog=slate
+- **Morning brief (6–11am)**: Claude writes 60-90 second prose from weather + tasks + calendar events; ElevenLabs auto-speaks on load
+- **Evening reflection (5–9pm)**: Wind-down mode — open tasks, tomorrow preview, closing Stoic thought
+- **Anytime check-in**: Midday fallback mode with shorter prose
+- **24-hour localStorage cache** (`hendos-brief-cache`) — same date + mode reuses cached text; regenerate button clears and re-fetches
+- **Word-by-word typewriter animation** — 52ms/word stagger with CSS opacity fade
+- **Play/pause + regenerate controls** — fixed bottom-center, fade in after brief loads
+- **Graceful offline fallback** — if worker unavailable, shows local summary (weather + task count) without AI
+- `worker/brief-route.js`: Cloudflare Worker `/brief` route snippet to add to AskHendo worker
+- `index.html`: Daily Brief card added as first card in app grid with AI badge
+
+---
+
 ## 2026-05-14 — Weather App Rebuild
 
 ### Changed
