@@ -1,67 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Theme loader: runs before CSS to prevent flash of wrong theme -->
+  <script>
+    (function(){
+      const stored = localStorage.getItem('hendos-theme') || 'auto';
+      const getAuto = () => {
+        const h = new Date().getHours();
+        if (h >= 6  && h < 11) return 'ember';
+        if (h >= 11 && h < 17) return 'ocean';
+        if (h >= 17 && h < 21) return 'midnight';
+        return 'eclipse';
+      };
+      const root = document.documentElement;
+      if (stored === 'auto') {
+        root.setAttribute('data-theme', getAuto());
+      } else if (stored.startsWith('#')) {
+        root.setAttribute('data-theme', 'custom');
+      } else {
+        root.setAttribute('data-theme', stored);
+      }
+    })();
+  </script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hendo's Pages</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/css/base.css">
+
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #06060f;
-      color: #e0e0e0;
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* ── Aurora background ── */
-    .aurora {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.13;
-    }
-    .orb-1 {
-      width: 750px; height: 750px;
-      background: radial-gradient(circle, #7c3aed, transparent 70%);
-      top: -220px; left: -180px;
-      animation: drift1 20s ease-in-out infinite alternate;
-    }
-    .orb-2 {
-      width: 550px; height: 550px;
-      background: radial-gradient(circle, #2563eb, transparent 70%);
-      bottom: -180px; right: -120px;
-      animation: drift2 16s ease-in-out infinite alternate;
-    }
-    .orb-3 {
-      width: 420px; height: 420px;
-      background: radial-gradient(circle, #0ea5e9, transparent 70%);
-      top: 40%; left: 55%;
-      animation: drift3 22s ease-in-out infinite alternate;
-      opacity: 0.08;
-    }
-    @keyframes drift1 { to { transform: translate(90px, 70px) scale(1.18); } }
-    @keyframes drift2 { to { transform: translate(-70px, -90px) scale(1.12); } }
-    @keyframes drift3 { to { transform: translate(-120px, 70px) scale(1.15); } }
-
     /* ── Layout ── */
     .container {
-      position: relative;
-      z-index: 1;
       max-width: 1100px;
-      margin: 0 auto;
-      padding: 80px 28px 80px;
+      padding: 80px 28px 120px;
     }
 
     /* ── Header ── */
@@ -69,7 +43,6 @@
       text-align: center;
       margin-bottom: 80px;
     }
-
     .greeting {
       font-size: 0.72rem;
       font-weight: 500;
@@ -78,26 +51,24 @@
       color: rgba(255,255,255,0.25);
       margin-bottom: 24px;
     }
-
     .site-title {
       font-size: clamp(3.2rem, 8vw, 6rem);
       font-weight: 900;
       line-height: 1;
       letter-spacing: -0.04em;
-      background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 35%, #818cf8 65%, #38bdf8 100%);
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-lighter) 35%, var(--accent-light) 65%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       margin-bottom: 18px;
+      transition: background 0.5s ease;
     }
-
     .site-subtitle {
       font-size: 0.95rem;
       color: rgba(255,255,255,0.28);
       font-weight: 400;
       letter-spacing: 0.06em;
     }
-
     .clock-line {
       margin-top: 14px;
       font-size: 0.75rem;
@@ -105,23 +76,23 @@
       letter-spacing: 0.12em;
       font-variant-numeric: tabular-nums;
     }
-
     .rule {
       width: 50px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(124,58,237,0.7), transparent);
+      background: linear-gradient(90deg, transparent, var(--accent-border), transparent);
       margin: 32px auto 0;
+      transition: background 0.5s ease;
     }
 
-    /* ── Grid ── */
+    /* ── App Grid ── */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 14px;
     }
 
-    /* ── Cards ── */
-    .card {
+    /* ── App Cards ── */
+    .app-card {
       position: relative;
       background: rgba(255,255,255,0.025);
       border: 1px solid rgba(255,255,255,0.07);
@@ -135,14 +106,13 @@
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       transition:
-        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.35s cubic-bezier(0.34,1.56,0.64,1),
         background 0.3s ease,
         border-color 0.3s ease,
         box-shadow 0.3s ease,
         color 0.3s ease;
     }
-
-    .card::before {
+    .app-card::before {
       content: '';
       position: absolute;
       inset: 0;
@@ -152,51 +122,45 @@
       transition: opacity 0.3s ease;
       pointer-events: none;
     }
-
-    .card:hover {
+    .app-card:hover {
       transform: translateY(-10px) scale(1.03);
       background: rgba(255,255,255,0.055);
-      border-color: rgba(124,58,237,0.5);
+      border-color: var(--accent-border);
       box-shadow:
-        0 28px 70px rgba(124,58,237,0.2),
-        0 0 0 1px rgba(124,58,237,0.18),
+        0 28px 70px var(--accent-glow),
+        0 0 0 1px var(--accent-border),
         inset 0 1px 0 rgba(255,255,255,0.1);
       color: #fff;
     }
-    .card:hover::before { opacity: 1; }
+    .app-card:hover::before { opacity: 1; }
 
-    .card .icon {
+    .app-card .icon {
       font-size: 2.8rem;
       display: block;
       margin-bottom: 16px;
-      transition:
-        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-        filter 0.3s ease;
-      filter: drop-shadow(0 0 10px rgba(124,58,237,0.3));
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), filter 0.3s ease;
+      filter: drop-shadow(0 0 10px var(--accent-glow));
     }
-    .card:hover .icon {
+    .app-card:hover .icon {
       transform: scale(1.18) translateY(-2px);
-      filter: drop-shadow(0 0 22px rgba(124,58,237,0.65));
+      filter: drop-shadow(0 0 22px var(--accent-border));
     }
-
-    .card .label {
+    .app-card .label {
       font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
-    /* Coming soon */
-    .card.soon {
+    /* ── Coming soon ── */
+    .app-card.soon {
       opacity: 0.32;
       cursor: default;
       pointer-events: none;
     }
-
     .soon-tag {
       position: absolute;
-      top: 13px;
-      right: 13px;
+      top: 13px; right: 13px;
       font-size: 0.55rem;
       font-weight: 700;
       letter-spacing: 0.12em;
@@ -217,14 +181,157 @@
       text-transform: uppercase;
     }
 
+    /* ════════════════════════════════════
+       Theme Switcher
+       ════════════════════════════════════ */
+    .theme-wrap {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    /* The floating circle button */
+    .theme-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease, background 0.5s ease;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-btn:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 36px var(--accent-border), 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .theme-btn svg {
+      width: 18px; height: 18px;
+      fill: rgba(255,255,255,0.9);
+      pointer-events: none;
+    }
+
+    /* The panel */
+    .theme-panel {
+      background: rgba(8,8,18,0.88);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 20px;
+      padding: 18px 16px 14px;
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      min-width: 168px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    .theme-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+
+    .theme-section-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .theme-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.65);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      width: 100%;
+      text-align: left;
+    }
+    .theme-opt:hover {
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.95);
+    }
+    .theme-opt.active {
+      color: #fff;
+    }
+
+    .t-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .theme-opt.active .t-dot {
+      border-color: rgba(255,255,255,0.5);
+      box-shadow: 0 0 8px currentColor;
+      transform: scale(1.15);
+    }
+    .t-dot-auto {
+      background: conic-gradient(#7c3aed 0% 25%, #0891b2 25% 50%, #d97706 50% 75%, #e11d48 75% 100%);
+    }
+
+    .theme-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      margin: 8px 0 10px;
+    }
+
+    .theme-custom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+    }
+    .theme-custom-row span {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.4);
+      font-weight: 500;
+    }
+    #theme-color {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.12);
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      outline: none;
+      -webkit-appearance: none;
+      overflow: hidden;
+    }
+    #theme-color::-webkit-color-swatch-wrapper { padding: 0; }
+    #theme-color::-webkit-color-swatch { border: none; border-radius: 50%; }
+
     /* ── Responsive ── */
     @media (max-width: 480px) {
-      .container { padding: 60px 18px 60px; }
+      .container { padding: 60px 18px 100px; }
       header { margin-bottom: 52px; }
       .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-      .card { padding: 24px 10px 18px; border-radius: 16px; }
-      .card .icon { font-size: 2rem; margin-bottom: 10px; }
-      .card .label { font-size: 0.68rem; }
+      .app-card { padding: 24px 10px 18px; border-radius: 16px; }
+      .app-card .icon { font-size: 2rem; margin-bottom: 10px; }
+      .app-card .label { font-size: 0.68rem; }
+      .theme-wrap { bottom: 18px; right: 18px; }
     }
   </style>
 </head>
@@ -248,65 +355,65 @@
 
   <div class="grid">
 
-    <a class="card" href="apps/calculator.html">
+    <a class="app-card" href="apps/calculator.html">
       <span class="icon">🧮</span>
       <span class="label">Calculator</span>
     </a>
 
-    <a class="card" href="apps/weather.html">
+    <a class="app-card" href="apps/weather.html">
       <span class="icon">🌤️</span>
       <span class="label">Weather</span>
     </a>
 
-    <a class="card" href="apps/notes.html">
+    <a class="app-card" href="apps/notes.html">
       <span class="icon">📝</span>
       <span class="label">Notes</span>
     </a>
 
-    <a class="card" href="apps/pomodoro.html">
+    <a class="app-card" href="apps/pomodoro.html">
       <span class="icon">⏱️</span>
       <span class="label">Pomodoro</span>
     </a>
 
-    <a class="card" href="apps/todo-list.html">
+    <a class="app-card" href="apps/todo-list.html">
       <span class="icon">✅</span>
       <span class="label">To-Do List</span>
     </a>
 
-    <a class="card" href="apps/world-clock.html">
+    <a class="app-card" href="apps/world-clock.html">
       <span class="icon">🌍</span>
       <span class="label">World Clock</span>
     </a>
 
-    <a class="card" href="apps/currency-converter.html">
+    <a class="app-card" href="apps/currency-converter.html">
       <span class="icon">💱</span>
       <span class="label">Currency</span>
     </a>
 
-    <a class="card" href="apps/calendar.html">
+    <a class="app-card" href="apps/calendar.html">
       <span class="icon">📅</span>
       <span class="label">Calendar</span>
     </a>
 
-    <a class="card soon" href="apps/blackjack.html">
+    <a class="app-card soon" href="apps/blackjack.html">
       <span class="soon-tag">Soon</span>
       <span class="icon">🃏</span>
       <span class="label">Blackjack</span>
     </a>
 
-    <a class="card soon" href="apps/solitaire.html">
+    <a class="app-card soon" href="apps/solitaire.html">
       <span class="soon-tag">Soon</span>
       <span class="icon">♠️</span>
       <span class="label">Solitaire</span>
     </a>
 
-    <a class="card soon" href="apps/resume.html">
+    <a class="app-card soon" href="apps/resume.html">
       <span class="soon-tag">Soon</span>
       <span class="icon">📄</span>
       <span class="label">Resume</span>
     </a>
 
-    <a class="card" href="apps/askhendo.html">
+    <a class="app-card" href="apps/askhendo.html">
       <span class="icon">🎙️</span>
       <span class="label">AskHendo</span>
     </a>
@@ -317,26 +424,239 @@
 
 </div>
 
+<!-- ── Theme Switcher ── -->
+<div class="theme-wrap" id="theme-wrap">
+  <div class="theme-panel" id="theme-panel" role="dialog" aria-label="Theme picker">
+
+    <p class="theme-section-label">Theme</p>
+
+    <button class="theme-opt" data-theme="auto">
+      <span class="t-dot t-dot-auto"></span>
+      <span>Auto</span>
+    </button>
+    <button class="theme-opt" data-theme="midnight">
+      <span class="t-dot" style="background:#7c3aed"></span>
+      <span>Midnight</span>
+    </button>
+    <button class="theme-opt" data-theme="eclipse">
+      <span class="t-dot" style="background:#e11d48"></span>
+      <span>Eclipse</span>
+    </button>
+    <button class="theme-opt" data-theme="forest">
+      <span class="t-dot" style="background:#059669"></span>
+      <span>Forest</span>
+    </button>
+    <button class="theme-opt" data-theme="ocean">
+      <span class="t-dot" style="background:#0891b2"></span>
+      <span>Ocean</span>
+    </button>
+    <button class="theme-opt" data-theme="ember">
+      <span class="t-dot" style="background:#d97706"></span>
+      <span>Ember</span>
+    </button>
+
+    <div class="theme-divider"></div>
+
+    <div class="theme-custom-row">
+      <span>Custom</span>
+      <input type="color" id="theme-color" value="#7c3aed" title="Pick a custom colour">
+    </div>
+
+  </div>
+
+  <button class="theme-btn" id="theme-btn" aria-label="Open theme picker" title="Change theme">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c.55 0 1-.45 1-1 0-.28-.1-.53-.26-.73-.43-.52-.69-1.19-.69-1.93C12.05 16.72 12.67 16 13.5 16H16c2.76 0 5-2.24 5-5 0-4.97-4.03-9-9-9zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 8 6.5 8 8 8.67 8 9.5 7.33 11 6.5 11zm3-4C8.67 7 8 6.33 8 5.5S8.67 4 9.5 4s1.5.67 1.5 1.5S10.33 7 9.5 7zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 4 14.5 4s1.5.67 1.5 1.5S15.33 7 14.5 7zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 8 17.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+    </svg>
+  </button>
+</div>
+
 <script>
+  /* ── Clock & Greeting ── */
   function updateGreeting() {
     const h = new Date().getHours();
-    const greet = h < 12 ? 'Good Morning, Ryan'
-                : h < 17 ? 'Good Afternoon, Ryan'
-                : h < 21 ? 'Good Evening, Ryan'
-                :           'Good Night, Ryan';
-    document.getElementById('greeting').textContent = greet;
+    document.getElementById('greeting').textContent =
+      h < 12 ? 'Good Morning, Ryan'
+    : h < 17 ? 'Good Afternoon, Ryan'
+    : h < 21 ? 'Good Evening, Ryan'
+    :           'Good Night, Ryan';
   }
 
   function updateClock() {
     const now  = new Date();
-    const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const time = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    const date = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
     document.getElementById('clock').textContent = `${date}  ·  ${time}`;
   }
 
   updateGreeting();
   updateClock();
   setInterval(updateClock, 1000);
+
+  /* ── Theme palettes (mirrored from utils.js for standalone use) ── */
+  const PALETTES = {
+    midnight: { accent:'#7c3aed', light:'#a78bfa', lighter:'#c4b5fd', orb1:'#7c3aed', orb2:'#2563eb', orb3:'#0ea5e9', bg:'#06060f' },
+    eclipse:  { accent:'#e11d48', light:'#fb7185', lighter:'#fda4af', orb1:'#e11d48', orb2:'#9f1239', orb3:'#f97316', bg:'#0f0608' },
+    forest:   { accent:'#059669', light:'#34d399', lighter:'#6ee7b7', orb1:'#059669', orb2:'#065f46', orb3:'#0891b2', bg:'#040f07' },
+    ocean:    { accent:'#0891b2', light:'#22d3ee', lighter:'#67e8f9', orb1:'#0891b2', orb2:'#1d4ed8', orb3:'#6366f1', bg:'#04080f' },
+    ember:    { accent:'#d97706', light:'#fbbf24', lighter:'#fde68a', orb1:'#d97706', orb2:'#b45309', orb3:'#ef4444', bg:'#0f0a04' },
+  };
+
+  function getAutoTheme() {
+    const h = new Date().getHours();
+    if (h >= 6  && h < 11) return 'ember';
+    if (h >= 11 && h < 17) return 'ocean';
+    if (h >= 17 && h < 21) return 'midnight';
+    return 'eclipse';
+  }
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function hexToHsl(hex) {
+    let [r,g,b] = hexToRgb(hex).map(x => x/255);
+    const max = Math.max(r,g,b), min = Math.min(r,g,b);
+    let h, s, l = (max+min)/2;
+    if (max === min) { h = s = 0; }
+    else {
+      const d = max - min;
+      s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+      switch(max) {
+        case r: h = ((g-b)/d + (g<b?6:0))/6; break;
+        case g: h = ((b-r)/d + 2)/6; break;
+        default: h = ((r-g)/d + 4)/6;
+      }
+    }
+    return [Math.round(h*360), Math.round(s*100), Math.round(l*100)];
+  }
+  function hslToHex(h,s,l) {
+    s/=100; l/=100;
+    const a = s*Math.min(l,1-l);
+    const f = n => {
+      const k=(n+h/30)%12;
+      return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))));
+    };
+    return '#'+[f(0),f(8),f(4)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  function rgba(hex, a) {
+    const [r,g,b] = hexToRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  function generatePalette(hex) {
+    const [h,s,l] = hexToHsl(hex);
+    return {
+      accent: hex,
+      light:  hslToHex(h,s,Math.min(l+22,88)),
+      lighter:hslToHex(h,s,Math.min(l+38,92)),
+      orb1:   hex,
+      orb2:   hslToHex((h+30)%360,s,l),
+      orb3:   hslToHex((h+60)%360,s,l),
+      bg:     hslToHex(h,Math.max(s-10,10),3),
+    };
+  }
+
+  /* ── Apply theme to DOM ── */
+  function applyTheme(name, save = true) {
+    const root = document.documentElement;
+    let resolved = name === 'auto' ? getAutoTheme() : name;
+
+    if (resolved.startsWith('#')) {
+      applyCustom(resolved);
+    } else {
+      root.setAttribute('data-theme', resolved);
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--accent-light');
+      root.style.removeProperty('--accent-lighter');
+      root.style.removeProperty('--orb-1-color');
+      root.style.removeProperty('--orb-2-color');
+      root.style.removeProperty('--orb-3-color');
+      root.style.removeProperty('--bg');
+      root.style.removeProperty('--accent-glow');
+      root.style.removeProperty('--accent-border');
+    }
+
+    if (save) localStorage.setItem('hendos-theme', name);
+    markActive(name);
+  }
+
+  function applyCustom(hex) {
+    const root = document.documentElement;
+    const p = generatePalette(hex);
+    root.setAttribute('data-theme', 'custom');
+    root.style.setProperty('--accent',         p.accent);
+    root.style.setProperty('--accent-light',   p.light);
+    root.style.setProperty('--accent-lighter', p.lighter);
+    root.style.setProperty('--orb-1-color',    p.orb1);
+    root.style.setProperty('--orb-2-color',    p.orb2);
+    root.style.setProperty('--orb-3-color',    p.orb3);
+    root.style.setProperty('--bg',             p.bg);
+    root.style.setProperty('--accent-glow',    rgba(hex, 0.35));
+    root.style.setProperty('--accent-border',  rgba(hex, 0.5));
+  }
+
+  function markActive(name) {
+    document.querySelectorAll('.theme-opt').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === name);
+    });
+  }
+
+  /* ── Theme switcher UI ── */
+  const panel     = document.getElementById('theme-panel');
+  const btn       = document.getElementById('theme-btn');
+  const colorPick = document.getElementById('theme-color');
+  let panelOpen   = false;
+  let prevTheme   = localStorage.getItem('hendos-theme') || 'auto';
+
+  function togglePanel() {
+    panelOpen = !panelOpen;
+    panel.classList.toggle('open', panelOpen);
+    btn.setAttribute('aria-expanded', panelOpen);
+  }
+
+  btn.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  document.addEventListener('click', e => {
+    if (panelOpen && !document.getElementById('theme-wrap').contains(e.target)) {
+      panelOpen = false;
+      panel.classList.remove('open');
+    }
+  });
+
+  /* Theme option clicks + hover preview */
+  document.querySelectorAll('.theme-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      prevTheme = opt.dataset.theme;
+      applyTheme(opt.dataset.theme);
+      togglePanel();
+    });
+    opt.addEventListener('mouseenter', () => {
+      applyTheme(opt.dataset.theme, false);
+    });
+    opt.addEventListener('mouseleave', () => {
+      applyTheme(prevTheme, false);
+    });
+  });
+
+  /* Custom colour picker */
+  colorPick.addEventListener('input', e => {
+    applyCustom(e.target.value);
+  });
+  colorPick.addEventListener('change', e => {
+    const hex = e.target.value;
+    applyCustom(hex);
+    localStorage.setItem('hendos-theme', hex);
+    prevTheme = hex;
+    markActive('custom');
+  });
+
+  /* Init */
+  const saved = localStorage.getItem('hendos-theme') || 'auto';
+  markActive(saved);
+  if (saved.startsWith('#')) {
+    colorPick.value = saved;
+    applyCustom(saved);
+  }
 </script>
 
 </body>
