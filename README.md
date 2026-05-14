@@ -12,6 +12,7 @@ A curated collection of tools, apps, and experiences — built entirely with van
 
 | App | File | Status | Description |
 |-----|------|--------|-------------|
+| Daily Brief | apps/daily-brief.html | ✅ Live | AI-powered cinematic morning/evening brief — Claude prose from weather + tasks + calendar, ElevenLabs TTS, weather-reactive aurora, 24h cache |
 | Calculator | apps/calculator.html | ✅ Live | Full scientific calculator with token-based expression engine, memory, history, deg/rad toggle, and keyboard support |
 | Weather | apps/weather.html | ✅ Live | Real-time weather with animated radar map (RainViewer + Leaflet), satellite toggle, NWS alerts, 24h chart, 8-metric grid, 7-day forecast |
 | Notes | apps/notes.html | ✅ Live | Split-pane note editor with auto-save, localStorage persistence, full-text search, and mobile panel navigation |
@@ -24,6 +25,15 @@ A curated collection of tools, apps, and experiences — built entirely with van
 | Blackjack | apps/blackjack.html | 🔜 Coming soon | |
 | Solitaire | apps/solitaire.html | 🔜 Coming soon | |
 | Resume | apps/resume.html | 🔜 Coming soon | |
+
+### Backend (Daily Brief)
+Daily Brief uses the same AskHendo Cloudflare Worker with an added `/brief` route.
+
+- **Worker snippet:** `worker/brief-route.js` — copy into AskHendo worker routing block
+- **Endpoint:** `POST /brief` — accepts `{ mode, time, date, weather, tasks, doneToday, events }`, returns `{ brief: "..." }`
+- **TTS:** reuses existing `/speak` endpoint
+- **AI model:** `claude-haiku-4-5-20251001`
+- **Cache:** `hendos-brief-cache` in localStorage — invalidated on date change or mode change (morning → evening)
 
 ---
 
@@ -103,6 +113,13 @@ Every app shares the same visual language, defined in `shared/css/base.css`.
 ---
 
 ## App Notes
+
+### Daily Brief
+Three modes by time of day: **Morning** (6–11am), **Evening** (5–9pm), **Anytime** (all other hours). On load: geolocation → Open-Meteo weather → read `hendos-todos` + `hendos-calendar` localStorage → POST `/brief` to worker → typewriter render → POST `/speak` for TTS audio.
+
+Weather-reactive aurora: WMO codes map to orb color palettes — clear (`#0ea5e9`), cloud (`#4f46e5`), fog (`#475569`), rain (`#7c3aed`), snow (`#67e8f9`), storm (`#dc2626`). Colors set via `--orb-1/2/3-color` CSS custom properties.
+
+Cache: `hendos-brief-cache` stores `{ date, mode, text, ts }`. Invalidated when date or mode changes. Regenerate button clears it explicitly. TTS reuses AskHendo's `/speak` endpoint; auto-plays on morning mode. Fallback if worker unavailable: assembles a local summary from weather + task count.
 
 ### Calculator
 Token-based expression engine — each button press pushes a `{display, eval}` token pair. `safeEval()` wraps `new Function()` with injected math helpers: `factorial`, `nPr`, `nCr`, `sin`/`cos`/`tan` (deg/rad aware), inverse trig, hyperbolic, `log`, `ln`, `sqrt`, `cbrt`. Live preview updates on every keystroke. Scrollable calculation history.
