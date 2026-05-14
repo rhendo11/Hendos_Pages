@@ -182,6 +182,256 @@
     }
 
     /* ════════════════════════════════════
+       Dashboard / Command Center
+       ════════════════════════════════════ */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    @keyframes widgetIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .widget {
+      background: rgba(255,255,255,0.028);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 18px 18px 14px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      text-decoration: none;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: widgetIn 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+    }
+    .widget:nth-child(1) { animation-delay: 0.05s; }
+    .widget:nth-child(2) { animation-delay: 0.15s; }
+    .widget:nth-child(3) { animation-delay: 0.25s; }
+
+    a.widget:hover {
+      border-color: var(--accent-border);
+      box-shadow: 0 8px 40px var(--accent-glow);
+      background: rgba(255,255,255,0.045);
+    }
+
+    /* Condition tint overlay on weather card */
+    .widget::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--w-tint, transparent);
+      pointer-events: none;
+      transition: background 0.6s ease;
+    }
+
+    .w-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .w-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .w-action {
+      font-size: 0.7rem;
+      color: var(--accent-light);
+      text-decoration: none;
+      opacity: 0.7;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .w-action:hover { opacity: 1; }
+
+    /* Spinner */
+    .w-loading {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .w-spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-top-color: var(--accent-light);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* Empty state */
+    .w-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      color: rgba(255,255,255,0.18);
+      font-style: italic;
+    }
+
+    /* ── Weather ── */
+    .w-weather-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+    .w-weather-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+    }
+    .w-weather-main { flex: 1; }
+    .w-temp {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      display: block;
+    }
+    .w-condition {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+    .w-city {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.22);
+      margin-top: 3px;
+      display: block;
+    }
+    .w-weather-bottom {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.3);
+      flex-shrink: 0;
+    }
+
+    /* ── Tasks ── */
+    .w-task-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 0;
+    }
+    .w-task-item + .w-task-item {
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .w-check {
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      background: transparent;
+      padding: 0;
+      min-width: 17px;
+    }
+    .w-check:hover { border-color: var(--accent-light); }
+    .w-check.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .w-check.checked::after {
+      content: '';
+      width: 4px; height: 7px;
+      border: 1.5px solid #fff;
+      border-top: none; border-left: none;
+      transform: rotate(45deg) translateY(-1px);
+      display: block;
+    }
+    .w-task-text {
+      font-size: 0.79rem;
+      color: rgba(255,255,255,0.72);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+    .w-task-text.done {
+      text-decoration: line-through;
+      color: rgba(255,255,255,0.22);
+    }
+    .w-priority {
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .w-tasks-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.66rem;
+      color: rgba(255,255,255,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Calendar ── */
+    .w-cal-content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .w-cal-date {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent-light);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 5px;
+    }
+    .w-event-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.88);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .w-event-when {
+      font-size: 0.73rem;
+      color: var(--accent-light);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+    .w-event-countdown {
+      font-size: 0.66rem;
+      color: rgba(255,255,255,0.25);
+    }
+
+    /* ── Dashboard responsive ── */
+    @media (max-width: 700px) {
+      .dashboard { grid-template-columns: 1fr 1fr; }
+      .widget:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 440px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .widget:first-child { grid-column: auto; }
+      .widget { min-height: 110px; }
+    }
+
+    /* ════════════════════════════════════
        Theme Switcher
        ════════════════════════════════════ */
     .theme-wrap {
@@ -363,6 +613,62 @@
     <div class="rule"></div>
   </header>
 
+  <!-- ── Dashboard / Command Center ── -->
+  <div class="dashboard">
+
+    <!-- Weather Widget -->
+    <a class="widget" id="w-weather" href="apps/weather.html">
+      <div class="w-header">
+        <span class="w-label">Weather</span>
+      </div>
+      <div class="w-loading" id="w-weather-loading"><div class="w-spinner"></div></div>
+      <div id="w-weather-data" style="display:none; flex:1; flex-direction:column;">
+        <div class="w-weather-top">
+          <span class="w-weather-icon" id="w-icon">🌤️</span>
+          <div class="w-weather-main">
+            <span class="w-temp" id="w-temp">--°</span>
+            <span class="w-condition" id="w-cond">--</span>
+            <span class="w-city" id="w-city"></span>
+          </div>
+        </div>
+        <div class="w-weather-bottom">
+          <span id="w-feels"></span>
+          <span id="w-hilo"></span>
+        </div>
+      </div>
+      <div class="w-empty" id="w-weather-err" style="display:none">📍 Enable location</div>
+    </a>
+
+    <!-- Tasks Widget -->
+    <div class="widget" id="w-tasks">
+      <div class="w-header">
+        <span class="w-label">Tasks</span>
+        <a class="w-action" href="apps/todo-list.html">View all →</a>
+      </div>
+      <div id="w-task-list"></div>
+      <div class="w-empty" id="w-tasks-empty" style="display:none">All clear ✓</div>
+      <div class="w-tasks-footer" id="w-tasks-footer" style="display:none">
+        <span id="w-tasks-count"></span>
+        <a class="w-action" href="apps/todo-list.html" style="font-size:0.66rem">+ Add →</a>
+      </div>
+    </div>
+
+    <!-- Next Event Widget -->
+    <a class="widget" id="w-calendar" href="apps/calendar.html">
+      <div class="w-header">
+        <span class="w-label">Next Event</span>
+      </div>
+      <div class="w-cal-content" id="w-event-data" style="display:none">
+        <div class="w-cal-date" id="w-cal-date"></div>
+        <div class="w-event-title" id="w-event-title"></div>
+        <div class="w-event-when" id="w-event-when"></div>
+        <div class="w-event-countdown" id="w-event-countdown"></div>
+      </div>
+      <div class="w-empty" id="w-cal-empty" style="display:none">No upcoming events</div>
+    </a>
+
+  </div>
+
   <div class="grid">
 
     <a class="app-card" href="apps/calculator.html">
@@ -502,6 +808,222 @@
   updateGreeting();
   updateClock();
   setInterval(updateClock, 1000);
+
+  /* ════════════════════════════════════
+     Dashboard / Command Center
+     ════════════════════════════════════ */
+
+  const WMO = {
+    0:['☀️','Clear'], 1:['🌤️','Mostly Clear'], 2:['⛅','Partly Cloudy'],
+    3:['☁️','Overcast'], 45:['🌫️','Foggy'], 48:['🌫️','Icy Fog'],
+    51:['🌦️','Light Drizzle'], 53:['🌦️','Drizzle'], 55:['🌧️','Heavy Drizzle'],
+    61:['🌧️','Light Rain'], 63:['🌧️','Rain'], 65:['🌧️','Heavy Rain'],
+    71:['🌨️','Light Snow'], 73:['🌨️','Snow'], 75:['❄️','Heavy Snow'],
+    80:['🌦️','Showers'], 81:['🌧️','Heavy Showers'], 82:['⛈️','Violent Showers'],
+    95:['⛈️','Thunderstorm'], 96:['⛈️','Thunderstorm+Hail'], 99:['⛈️','Thunderstorm+Hail']
+  };
+
+  const TINTS = {
+    clear: 'linear-gradient(135deg,rgba(251,191,36,0.09),rgba(245,158,11,0.04))',
+    cloud: 'linear-gradient(135deg,rgba(148,163,184,0.07),rgba(100,116,139,0.03))',
+    rain:  'linear-gradient(135deg,rgba(59,130,246,0.1),rgba(29,78,216,0.04))',
+    snow:  'linear-gradient(135deg,rgba(186,230,253,0.09),rgba(147,197,253,0.04))',
+    storm: 'linear-gradient(135deg,rgba(75,85,99,0.12),rgba(55,65,81,0.05))',
+  };
+
+  function weatherTint(code) {
+    if (code <= 1)                    return TINTS.clear;
+    if (code <= 3 || code <= 48)      return TINTS.cloud;
+    if (code >= 51 && code <= 67)     return TINTS.rain;
+    if (code >= 80 && code <= 82)     return TINTS.rain;
+    if (code >= 71 && code <= 77)     return TINTS.snow;
+    if (code >= 95)                   return TINTS.storm;
+    return 'transparent';
+  }
+
+  /* ── Weather ── */
+  async function initWeather() {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem('hendos-home-weather')); } catch {}
+    if (cached && Date.now() - cached.ts < 30 * 60 * 1000) { renderWeather(cached); return; }
+
+    if (!navigator.geolocation) { showWeatherErr(); return; }
+
+    navigator.geolocation.getCurrentPosition(async pos => {
+      try {
+        const { latitude: lat, longitude: lon } = pos.coords;
+        const [wRes, gRes] = await Promise.all([
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&forecast_days=1&timezone=auto`),
+          fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+        ]);
+        const w = await wRes.json();
+        const g = await gRes.json();
+        const data = {
+          temp:  Math.round(w.current.temperature_2m),
+          feels: Math.round(w.current.apparent_temperature),
+          code:  w.current.weather_code,
+          high:  Math.round(w.daily.temperature_2m_max[0]),
+          low:   Math.round(w.daily.temperature_2m_min[0]),
+          city:  g.address.city || g.address.town || g.address.village || g.address.county || '',
+          ts:    Date.now()
+        };
+        localStorage.setItem('hendos-home-weather', JSON.stringify(data));
+        renderWeather(data);
+      } catch { showWeatherErr(); }
+    }, showWeatherErr);
+  }
+
+  function renderWeather(data) {
+    const [emoji, label] = WMO[data.code] || ['🌡️', 'Unknown'];
+    document.getElementById('w-weather-loading').style.display = 'none';
+    document.getElementById('w-icon').textContent  = emoji;
+    document.getElementById('w-temp').textContent  = `${data.temp}°`;
+    document.getElementById('w-cond').textContent  = label;
+    document.getElementById('w-city').textContent  = data.city;
+    document.getElementById('w-feels').textContent = `Feels like ${data.feels}°`;
+    document.getElementById('w-hilo').textContent  = `H:${data.high}° L:${data.low}°`;
+    const d = document.getElementById('w-weather-data');
+    d.style.display = 'flex';
+    document.getElementById('w-weather').style.setProperty('--w-tint', weatherTint(data.code));
+  }
+
+  function showWeatherErr() {
+    document.getElementById('w-weather-loading').style.display = 'none';
+    document.getElementById('w-weather-err').style.display     = 'flex';
+  }
+
+  /* ── Tasks ── */
+  function initTasks() {
+    let todos = [];
+    try { todos = JSON.parse(localStorage.getItem('hendos-todos') || '[]'); } catch {}
+
+    const active  = todos.filter(t => !t.done);
+    const today   = new Date().toISOString().split('T')[0];
+    const overdue = active.filter(t => t.dueDate && t.dueDate < today);
+    const dueToday= active.filter(t => t.dueDate === today);
+    const rest    = active.filter(t => !t.dueDate || t.dueDate > today);
+
+    const list    = document.getElementById('w-task-list');
+    const empty   = document.getElementById('w-tasks-empty');
+    const footer  = document.getElementById('w-tasks-footer');
+    const countEl = document.getElementById('w-tasks-count');
+
+    list.innerHTML = '';
+
+    if (active.length === 0) {
+      empty.style.display = 'flex';
+      footer.style.display = 'none';
+      return;
+    }
+
+    empty.style.display  = 'none';
+    footer.style.display = 'flex';
+
+    const PRIORITY_COLORS = { high:'#f87171', medium:'#fb923c', low:'#60a5fa' };
+    const sorted = [...overdue, ...dueToday, ...rest].slice(0, 3);
+
+    sorted.forEach(task => {
+      const row   = document.createElement('div');
+      row.className = 'w-task-item';
+
+      const dot = document.createElement('span');
+      dot.className = 'w-priority';
+      dot.style.background = PRIORITY_COLORS[task.priority] || 'transparent';
+
+      const check = document.createElement('button');
+      check.className = 'w-check' + (task.done ? ' checked' : '');
+      check.setAttribute('aria-label', task.done ? 'Mark incomplete' : 'Mark complete');
+      check.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleTask(task.id); });
+
+      const text = document.createElement('span');
+      text.className = 'w-task-text' + (task.done ? ' done' : '');
+      text.textContent = task.text;
+
+      row.appendChild(dot);
+      row.appendChild(check);
+      row.appendChild(text);
+      list.appendChild(row);
+    });
+
+    const dueTodayCount = dueToday.length + overdue.length;
+    countEl.textContent = `${active.length} active${dueTodayCount ? ` · ${dueTodayCount} due today` : ''}`;
+  }
+
+  function toggleTask(id) {
+    let todos = [];
+    try { todos = JSON.parse(localStorage.getItem('hendos-todos') || '[]'); } catch {}
+    const t = todos.find(t => t.id === id);
+    if (t) { t.done = !t.done; localStorage.setItem('hendos-todos', JSON.stringify(todos)); initTasks(); }
+  }
+
+  /* ── Calendar ── */
+  function initCalendar() {
+    let events = {};
+    try { events = JSON.parse(localStorage.getItem('hendos-calendar') || '{}'); } catch {}
+
+    const now  = new Date();
+    let next   = null;
+
+    for (let i = 0; i < 90 && !next; i++) {
+      const d    = new Date(now);
+      d.setDate(d.getDate() + i);
+      const dStr = d.toISOString().split('T')[0];
+      const evs  = (events[dStr] || []).slice().sort((a,b) => (a.time||'').localeCompare(b.time||''));
+
+      for (const ev of evs) {
+        if (i === 0 && ev.time) {
+          const [h,m] = ev.time.split(':').map(Number);
+          const evTime = new Date(d); evTime.setHours(h,m,0,0);
+          if (evTime > now) { next = { ...ev, dateStr: dStr, dateObj: evTime, hasTime: true }; break; }
+        } else if (i === 0 && !ev.time) {
+          next = { ...ev, dateStr: dStr, dateObj: d, hasTime: false }; break;
+        } else if (i > 0) {
+          const dateObj = ev.time ? (() => { const [h,m]=ev.time.split(':').map(Number); const x=new Date(d); x.setHours(h,m,0,0); return x; })() : d;
+          next = { ...ev, dateStr: dStr, dateObj: dateObj, hasTime: !!ev.time }; break;
+        }
+      }
+    }
+
+    if (!next) { document.getElementById('w-cal-empty').style.display = 'flex'; return; }
+
+    document.getElementById('w-cal-empty').style.display  = 'none';
+    const ed = document.getElementById('w-event-data');
+    ed.style.display = 'flex';
+
+    document.getElementById('w-cal-date').textContent =
+      next.dateObj.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+    document.getElementById('w-event-title').textContent = next.title;
+    document.getElementById('w-event-when').textContent  = next.hasTime
+      ? new Date(`2000-01-01T${next.time}`).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })
+      : 'All day';
+    document.getElementById('w-event-countdown').textContent = formatCountdown(next.dateObj, next.hasTime);
+
+    setInterval(() => {
+      if (next?.hasTime) document.getElementById('w-event-countdown').textContent = formatCountdown(next.dateObj, true);
+    }, 60000);
+  }
+
+  function formatCountdown(date, hasTime) {
+    const diff = date - new Date();
+    if (!hasTime) {
+      const days = Math.round(diff / 86400000);
+      if (days <= 0) return 'Today';
+      if (days === 1) return 'Tomorrow';
+      return `In ${days} days`;
+    }
+    const mins = Math.round(diff / 60000);
+    if (mins <= 0)  return 'Now';
+    if (mins < 60)  return `In ${mins}m`;
+    const hrs = Math.floor(mins / 60), rem = mins % 60;
+    if (hrs < 24)   return `In ${hrs}h${rem ? ` ${rem}m` : ''}`;
+    if (hrs < 48)   return 'Tomorrow';
+    return `In ${Math.floor(hrs/24)} days`;
+  }
+
+  /* ── Init dashboard ── */
+  initWeather();
+  initTasks();
+  initCalendar();
 
   /* ── Theme palettes (mirrored from utils.js for standalone use) ── */
   const PALETTES = {

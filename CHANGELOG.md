@@ -8,6 +8,17 @@ All notable changes to Hendo's Pages are documented here.
 
 ---
 
+## 2026-05-14 — Command Center Dashboard
+
+### Added
+- Weather widget: auto-geolocation, Open-Meteo API, condition tint overlay, 30-min cache, feels like + high/low
+- Tasks widget: reads `hendos-todos` localStorage, interactive checkboxes, priority sort (overdue → due today → upcoming)
+- Next Event widget: reads `hendos-calendar` localStorage, live countdown, handles timed and all-day events
+- Staggered entrance animations on all three widgets
+- Responsive dashboard grid: 3-col desktop → 2-col tablet (weather full-width) → 1-col mobile
+
+---
+
 ## 2026-05-14 — Theming System
 
 ### Added
