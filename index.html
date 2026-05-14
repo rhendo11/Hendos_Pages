@@ -24,7 +24,7 @@
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Hendo's Pages</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -323,15 +323,25 @@
     #theme-color::-webkit-color-swatch-wrapper { padding: 0; }
     #theme-color::-webkit-color-swatch { border: none; border-radius: 50%; }
 
+    /* ── Safe area (notches, home indicators) ── */
+    .theme-wrap {
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      right:  calc(28px + env(safe-area-inset-right));
+    }
+    .container {
+      padding-bottom: calc(120px + env(safe-area-inset-bottom));
+    }
+
     /* ── Responsive ── */
     @media (max-width: 480px) {
-      .container { padding: 60px 18px 100px; }
+      .container { padding: 60px 18px calc(100px + env(safe-area-inset-bottom)); }
       header { margin-bottom: 52px; }
       .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
       .app-card { padding: 24px 10px 18px; border-radius: 16px; }
       .app-card .icon { font-size: 2rem; margin-bottom: 10px; }
       .app-card .label { font-size: 0.68rem; }
-      .theme-wrap { bottom: 18px; right: 18px; }
+      .theme-wrap { bottom: calc(18px + env(safe-area-inset-bottom)); right: 18px; }
+      .theme-opt { padding: 10px 8px; } /* larger tap target on mobile */
     }
   </style>
 </head>
@@ -623,19 +633,19 @@
     }
   });
 
-  /* Theme option clicks + hover preview */
+  /* Hover preview is desktop-only — touch devices tap to commit directly */
+  const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
   document.querySelectorAll('.theme-opt').forEach(opt => {
     opt.addEventListener('click', () => {
       prevTheme = opt.dataset.theme;
       applyTheme(opt.dataset.theme);
       togglePanel();
     });
-    opt.addEventListener('mouseenter', () => {
-      applyTheme(opt.dataset.theme, false);
-    });
-    opt.addEventListener('mouseleave', () => {
-      applyTheme(prevTheme, false);
-    });
+    if (!isTouch) {
+      opt.addEventListener('mouseenter', () => applyTheme(opt.dataset.theme, false));
+      opt.addEventListener('mouseleave', () => applyTheme(prevTheme, false));
+    }
   });
 
   /* Custom colour picker */
