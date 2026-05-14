@@ -436,7 +436,6 @@
     map.createPane('weatherOverlay');
     map.getPane('weatherOverlay').style.zIndex = 250;
     map.getPane('weatherOverlay').style.pointerEvents = 'none';
-    map.getPane('weatherOverlay').style.mixBlendMode = 'screen';
   }
 
   /* ════════════════════════════════════
@@ -453,8 +452,8 @@
       const transparentTile = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
       radarLayers = radarFrames.map(f =>
-        L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-          opacity: 0.65, tileSize: 256, pane: 'weatherOverlay',
+        L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/6/1_1.png`, {
+          opacity: 0.5, tileSize: 256, pane: 'weatherOverlay',
           crossOrigin: '', errorTileUrl: transparentTile
         })
       );
