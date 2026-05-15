@@ -625,11 +625,11 @@
     input.addEventListener('keydown', onKeydown);
   }
 
-  document.addEventListener('keydown', e => {
-    if (!e.shiftKey || e.key !== 'D') return;
+  function enterAdmin() {
     if (document.body.classList.contains('admin-mode')) {
       document.body.classList.remove('admin-mode');
       sessionStorage.removeItem(ADMIN_SS);
+      history.replaceState(null, '', location.pathname);
       return;
     }
     const cached = sessionStorage.getItem(ADMIN_SS);
@@ -639,7 +639,10 @@
       document.body.classList.add('admin-mode');
       closeModal();
     });
-  });
+  }
+
+  if (location.hash === '#admin') enterAdmin();
+  window.addEventListener('hashchange', () => { if (location.hash === '#admin') enterAdmin(); });
 
   document.getElementById('notes-grid').addEventListener('click', async e => {
     const btn = e.target.closest('.delete-btn');
