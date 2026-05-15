@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function(){
+      const t = localStorage.getItem('hendos-theme') || 'auto';
+      const h = new Date().getHours();
+      const auto = h>=6&&h<11?'ember':h>=11&&h<17?'ocean':h>=17&&h<21?'midnight':'eclipse';
+      document.documentElement.setAttribute('data-theme', t==='auto'?auto:(t.startsWith('#')?'custom':t));
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bulletin Board — Hendo's Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <style>
+    body { overflow-x: hidden; }
+    .container { max-width: 900px; padding: 24px 18px calc(60px + env(safe-area-inset-bottom)); }
+
+    /* ── Topbar ── */
+    .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .back { flex-shrink: 0; }
+    .page-title { flex: 1; }
+
+    /* ── Post form ── */
+    .post-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 22px 20px;
+      margin-bottom: 32px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .post-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: block;
+    }
+    .post-fields {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .post-input, .post-textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .post-input { padding: 11px 14px; }
+    .post-input:focus, .post-textarea:focus {
+      border-color: var(--accent-border);
+      background: rgba(255,255,255,0.07);
+    }
+    .post-input::placeholder, .post-textarea::placeholder { color: rgba(255,255,255,0.2); }
+    .post-textarea {
+      padding: 11px 14px;
+      resize: none;
+      height: 80px;
+      line-height: 1.5;
+    }
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .char-count {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.2);
+      font-variant-numeric: tabular-nums;
+    }
+    .char-count.warn { color: #fb923c; }
+    .post-btn {
+      padding: 9px 22px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .post-btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .post-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* ── Error / success banner ── */
+    .flash {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .flash.success { background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+    .flash.error   { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+    .flash.show    { display: block; }
+
+    /* ── Board header ── */
+    .board-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .board-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .board-count {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.15);
+    }
+
+    /* ── Loading / empty states ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 48px 0;
+      color: rgba(255,255,255,0.2);
+      font-size: 0.82rem;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-top-color: var(--accent-light);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 56px 0;
+      color: rgba(255,255,255,0.18);
+      font-size: 0.88rem;
+    }
+    .empty-state .emoji { font-size: 2.2rem; display: block; margin-bottom: 12px; }
+
+    /* ── Note cards grid ── */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    /* ── Individual note card ── */
+    .note-card {
+      background: rgba(255,255,255,0.032);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 18px 16px 14px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .note-card:hover {
+      background: rgba(255,255,255,0.048);
+      border-color: rgba(255,255,255,0.11);
+    }
+    .note-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .name-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .note-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.82);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .note-time {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.2);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .note-message {
+      font-size: 0.84rem;
+      color: rgba(255,255,255,0.68);
+      line-height: 1.6;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 560px) {
+      .post-fields { grid-template-columns: 1fr; }
+      .notes-grid  { grid-template-columns: 1fr; }
+      .note-card   { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="container">
+
+  <div class="topbar">
+    <a class="back" href="../index.html">← Back</a>
+    <div class="page-title">
+      <h1 class="section-title">Bulletin Board</h1>
+      <p class="section-subtitle">Leave a note for Ryan</p>
+    </div>
+  </div>
+
+  <!-- ── Post form ── -->
+  <div class="post-card">
+    <span class="post-label">Post a note</span>
+    <div class="post-fields">
+      <input class="post-input" id="inp-name" type="text" placeholder="Your name" maxlength="50" autocomplete="name">
+      <textarea class="post-textarea" id="inp-msg" placeholder="Write something…" maxlength="280"></textarea>
+    </div>
+    <div class="post-footer">
+      <span class="char-count" id="char-count">0 / 280</span>
+      <button class="post-btn" id="post-btn">Post</button>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+
+  <!-- ── Board ── -->
+  <div class="board-header">
+    <span class="board-title">All Notes</span>
+    <span class="board-count" id="board-count"></span>
+  </div>
+
+  <div id="board-loading" class="loading-wrap">
+    <div class="spinner"></div>
+    <span>Loading notes…</span>
+  </div>
+
+  <div id="board-empty" class="empty-state" style="display:none">
+    <span class="emoji">📌</span>
+    No notes yet. Be the first!
+  </div>
+
+  <div class="notes-grid" id="notes-grid" style="display:none"></div>
+
+</div>
+
+<script>
+  const WORKER = 'https://askhendo-worker.bigbookapp.workers.dev';
+
+  const COLORS = ['#f87171','#fb923c','#fbbf24','#34d399','#60a5fa','#a78bfa','#f472b6','#38bdf8'];
+
+  function nameColor(name) {
+    let h = 0;
+    for (const c of name) h = (h * 31 + c.charCodeAt(0)) % COLORS.length;
+    return COLORS[h];
+  }
+
+  function cardRotation(id) {
+    const hash = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
+    return ((hash % 5) - 2) * 0.55;
+  }
+
+  function timeAgo(ts) {
+    const diff = Date.now() - ts;
+    const min  = Math.floor(diff / 60000);
+    if (min < 1)  return 'just now';
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24)  return `${hr}h ago`;
+    const days = Math.floor(hr / 24);
+    if (days < 7) return `${days}d ago`;
+    return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function flash(type, msg) {
+    const el = document.getElementById('flash');
+    el.textContent = msg;
+    el.className = `flash ${type} show`;
+    setTimeout(() => el.classList.remove('show'), 4000);
+  }
+
+  function renderCards(messages) {
+    const grid  = document.getElementById('notes-grid');
+    const empty = document.getElementById('board-empty');
+    const count = document.getElementById('board-count');
+
+    document.getElementById('board-loading').style.display = 'none';
+
+    if (!messages.length) {
+      empty.style.display = '';
+      grid.style.display  = 'none';
+      count.textContent   = '';
+      return;
+    }
+
+    empty.style.display = 'none';
+    grid.style.display  = '';
+    count.textContent   = `${messages.length} note${messages.length !== 1 ? 's' : ''}`;
+    grid.innerHTML      = '';
+
+    messages.forEach(msg => {
+      const color = nameColor(msg.name);
+      const rot   = cardRotation(msg.id);
+
+      const card = document.createElement('div');
+      card.className = 'note-card';
+      card.style.transform = `rotate(${rot}deg)`;
+
+      card.innerHTML = `
+        <div class="note-top">
+          <span class="name-dot" style="background:${color}"></span>
+          <span class="note-name">${escHtml(msg.name)}</span>
+          <span class="note-time">${timeAgo(msg.ts)}</span>
+        </div>
+        <p class="note-message">${escHtml(msg.message)}</p>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function loadNotes() {
+    try {
+      const res  = await fetch(`${WORKER}/bulletin`);
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      renderCards(data);
+    } catch {
+      document.getElementById('board-loading').style.display = 'none';
+      document.getElementById('board-empty').style.display   = '';
+      document.getElementById('board-empty').innerHTML =
+        '<span class="emoji">⚠️</span>Could not load notes.';
+    }
+  }
+
+  async function postNote() {
+    const name = document.getElementById('inp-name').value.trim();
+    const msg  = document.getElementById('inp-msg').value.trim();
+
+    if (!name) { flash('error', 'Please enter your name.'); return; }
+    if (!msg)  { flash('error', 'Message cannot be empty.'); return; }
+
+    const btn = document.getElementById('post-btn');
+    btn.disabled    = true;
+    btn.textContent = 'Posting…';
+
+    try {
+      const res = await fetch(`${WORKER}/bulletin`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ name, message: msg }),
+      });
+
+      if (res.status === 429) { flash('error', 'Please wait a moment before posting again.'); return; }
+      if (!res.ok)            { flash('error', 'Something went wrong. Try again.'); return; }
+
+      const newMsg = await res.json();
+
+      document.getElementById('inp-name').value = '';
+      document.getElementById('inp-msg').value  = '';
+      document.getElementById('char-count').textContent = '0 / 280';
+
+      flash('success', 'Note posted!');
+
+      const grid = document.getElementById('notes-grid');
+      const empty = document.getElementById('board-empty');
+      empty.style.display = 'none';
+      grid.style.display  = '';
+
+      const color = nameColor(newMsg.name);
+      const rot   = cardRotation(newMsg.id);
+
+      const card = document.createElement('div');
+      card.className = 'note-card';
+      card.style.transform = `rotate(${rot}deg)`;
+      card.style.opacity   = '0';
+      card.style.transition = 'opacity 0.4s ease';
+      card.innerHTML = `
+        <div class="note-top">
+          <span class="name-dot" style="background:${color}"></span>
+          <span class="note-name">${escHtml(newMsg.name)}</span>
+          <span class="note-time">just now</span>
+        </div>
+        <p class="note-message">${escHtml(newMsg.message)}</p>
+      `;
+      grid.prepend(card);
+      requestAnimationFrame(() => { card.style.opacity = '1'; });
+
+      const count = document.getElementById('board-count');
+      const n = grid.querySelectorAll('.note-card').length;
+      count.textContent = `${n} note${n !== 1 ? 's' : ''}`;
+
+    } catch {
+      flash('error', 'Could not connect. Try again.');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Post';
+    }
+  }
+
+  /* ── Char counter ── */
+  document.getElementById('inp-msg').addEventListener('input', function() {
+    const len = this.value.length;
+    const el  = document.getElementById('char-count');
+    el.textContent = `${len} / 280`;
+    el.classList.toggle('warn', len > 240);
+  });
+
+  document.getElementById('post-btn').addEventListener('click', postNote);
+
+  document.getElementById('inp-msg').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) postNote();
+  });
+
+  loadNotes();
+</script>
+
+</body>
+</html>

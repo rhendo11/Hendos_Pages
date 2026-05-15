@@ -13,6 +13,7 @@ A curated collection of tools, apps, and experiences — built entirely with van
 | App | File | Status | Description |
 |-----|------|--------|-------------|
 | Daily Brief | apps/daily-brief.html | ✅ Live | AI-powered cinematic morning/evening brief — Claude prose from weather + tasks + calendar, ElevenLabs TTS, weather-reactive aurora, 24h cache |
+| Bulletin Board | apps/bulletin.html | ✅ Live | Shared message board — visitors post notes for Ryan, card grid with color-coded names, Cloudflare KV backend, rate limiting |
 | Calculator | apps/calculator.html | ✅ Live | Full scientific calculator with token-based expression engine, memory, history, deg/rad toggle, and keyboard support |
 | Weather | apps/weather.html | ✅ Live | Real-time weather with animated radar map (RainViewer + Leaflet), satellite toggle, NWS alerts, 24h chart, 8-metric grid, 7-day forecast |
 | Notes | apps/notes.html | ✅ Live | Split-pane note editor with auto-save, localStorage persistence, full-text search, and mobile panel navigation |
@@ -113,6 +114,9 @@ Every app shares the same visual language, defined in `shared/css/base.css`.
 ---
 
 ## App Notes
+
+### Bulletin Board
+`GET /bulletin` fetches all messages from Cloudflare KV (`messages` key, JSON array). `POST /bulletin` validates name (≤50 chars) + message (≤280 chars), prepends to array, caps at 100 entries, and sets a 10-minute rate-limit key per IP (`ratelimit-{ip}`, TTL 600s). Card rotation derived from message ID hash (−1.2° to +1.2°). Name dot color hashed from name string across 8 accent presets. Requires `BULLETIN_KV` namespace bound in `wrangler.toml`.
 
 ### Daily Brief
 Three modes by time of day: **Morning** (6–11am), **Evening** (5–9pm), **Anytime** (all other hours). On load: geolocation → Open-Meteo weather → read `hendos-todos` + `hendos-calendar` localStorage → POST `/brief` to worker → typewriter render → POST `/speak` for TTS audio.
