@@ -8,6 +8,17 @@ All notable changes to Hendo's Pages are documented here.
 
 ---
 
+## 2026-05-14 — Bulletin Board
+
+### Added
+- `apps/bulletin.html`: Shared message board — visitors post a name + message (280 char limit), all notes displayed in a card grid in reverse-chronological order
+- Color-coded name dots (hashed from name), subtle card rotation for corkboard feel, character counter, Ctrl+Enter to post
+- `GET /bulletin` + `POST /bulletin` worker routes with Cloudflare KV storage, 10-minute per-IP rate limiting, 100-message cap
+- `worker/bulletin-routes.js`: Worker snippet with KV setup instructions
+- `index.html`: Bulletin Board card added to app grid
+
+---
+
 ## 2026-05-14 — Daily Brief
 
 ### Added
