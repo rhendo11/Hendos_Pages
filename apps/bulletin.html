@@ -218,9 +218,9 @@
       flex: 1;
     }
 
-    /* ── Delete button (hidden until admin mode) ── */
+    /* ── Delete button ── */
     .delete-btn {
-      display: none;
+      display: flex;
       width: 22px; height: 22px;
       border-radius: 50%;
       border: 1px solid rgba(248,113,113,0.35);
@@ -236,104 +236,6 @@
       transition: background 0.15s, border-color 0.15s;
     }
     .delete-btn:hover { background: rgba(248,113,113,0.22); border-color: rgba(248,113,113,0.6); }
-
-    /* ── Admin mode ── */
-    body.admin-mode .delete-btn { display: flex; }
-    body.admin-mode .note-card  { border-color: rgba(248,113,113,0.18); }
-
-    .admin-badge {
-      display: none;
-      position: fixed;
-      top: 16px; right: 16px;
-      font-size: 0.57rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #f87171;
-      border: 1px solid rgba(248,113,113,0.35);
-      border-radius: 6px;
-      padding: 3px 8px;
-      background: rgba(248,113,113,0.08);
-      z-index: 50;
-    }
-    body.admin-mode .admin-badge { display: block; }
-
-    /* ── Key modal ── */
-    .key-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-    }
-    .key-dialog {
-      background: rgba(10,10,22,0.96);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 18px;
-      padding: 24px 22px 20px;
-      width: 280px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.6);
-    }
-    .key-label {
-      font-size: 0.63rem;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.28);
-      display: block;
-      margin-bottom: 12px;
-    }
-    .key-input {
-      width: 100%;
-      padding: 10px 13px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 10px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-      outline: none;
-      margin-bottom: 12px;
-      box-sizing: border-box;
-      transition: border-color 0.2s;
-    }
-    .key-input:focus { border-color: var(--accent-border); }
-    .key-actions { display: flex; gap: 8px; justify-content: flex-end; }
-    .key-cancel {
-      padding: 7px 16px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: transparent;
-      color: rgba(255,255,255,0.35);
-      font-family: inherit;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: color 0.15s;
-    }
-    .key-cancel:hover { color: rgba(255,255,255,0.65); }
-    .key-submit {
-      padding: 7px 18px;
-      border-radius: 8px;
-      border: none;
-      background: #f87171;
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    .key-submit:hover { opacity: 0.85; }
-    .key-error {
-      font-size: 0.72rem;
-      color: #f87171;
-      margin-top: 10px;
-      text-align: center;
-    }
 
     /* ── Responsive ── */
     @media (max-width: 560px) {
@@ -351,19 +253,6 @@
   <div class="orb orb-3"></div>
 </div>
 
-<span class="admin-badge" id="admin-badge">Admin</span>
-
-<div class="key-modal" id="key-modal" style="display:none">
-  <div class="key-dialog">
-    <span class="key-label">Admin key</span>
-    <input class="key-input" id="key-input" type="password" placeholder="••••••••" autocomplete="off">
-    <div class="key-actions">
-      <button class="key-cancel" id="key-cancel">Cancel</button>
-      <button class="key-submit" id="key-submit">Confirm</button>
-    </div>
-    <p class="key-error" id="key-error" style="display:none">Wrong key.</p>
-  </div>
-</div>
 
 <div class="container">
 
@@ -587,71 +476,12 @@
 
   loadNotes();
 
-  /* ── Admin mode ── */
-  const ADMIN_SS = 'bulletin-admin-key';
-
-  function showKeyModal(onConfirm) {
-    const modal  = document.getElementById('key-modal');
-    const input  = document.getElementById('key-input');
-    const errEl  = document.getElementById('key-error');
-    const submit = document.getElementById('key-submit');
-    const cancel = document.getElementById('key-cancel');
-
-    modal.style.display = '';
-    input.value = '';
-    errEl.style.display = 'none';
-    setTimeout(() => input.focus(), 50);
-
-    function close() {
-      modal.style.display = 'none';
-      submit.removeEventListener('click', trySubmit);
-      cancel.removeEventListener('click', close);
-      input.removeEventListener('keydown', onKeydown);
-    }
-
-    function trySubmit() {
-      const key = input.value.trim();
-      if (!key) return;
-      onConfirm(key, close, () => { errEl.style.display = ''; });
-    }
-
-    function onKeydown(e) {
-      if (e.key === 'Enter')  trySubmit();
-      if (e.key === 'Escape') close();
-    }
-
-    submit.addEventListener('click', trySubmit);
-    cancel.addEventListener('click', close);
-    input.addEventListener('keydown', onKeydown);
-  }
-
-  function enterAdmin() {
-    if (document.body.classList.contains('admin-mode')) {
-      document.body.classList.remove('admin-mode');
-      sessionStorage.removeItem(ADMIN_SS);
-      history.replaceState(null, '', location.pathname);
-      return;
-    }
-    const cached = sessionStorage.getItem(ADMIN_SS);
-    if (cached) { document.body.classList.add('admin-mode'); return; }
-    showKeyModal((key, closeModal) => {
-      sessionStorage.setItem(ADMIN_SS, key);
-      document.body.classList.add('admin-mode');
-      closeModal();
-    });
-  }
-
-  if (location.hash === '#admin') enterAdmin();
-  window.addEventListener('hashchange', () => { if (location.hash === '#admin') enterAdmin(); });
-
+  /* ── Delete ── */
   document.getElementById('notes-grid').addEventListener('click', async e => {
     const btn = e.target.closest('.delete-btn');
     if (!btn) return;
 
-    const id  = btn.dataset.id;
-    const key = sessionStorage.getItem(ADMIN_SS);
-    if (!key) return;
-
+    const id = btn.dataset.id;
     btn.disabled = true;
     btn.textContent = '…';
 
@@ -659,7 +489,7 @@
       const res = await fetch(`${WORKER}/bulletin/delete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, key }),
+        body: JSON.stringify({ id }),
       });
 
       if (res.ok) {
@@ -680,12 +510,6 @@
             countEl.textContent = '';
           }
         }, 300);
-      } else if (res.status === 401) {
-        flash('error', 'Wrong admin key.');
-        sessionStorage.removeItem(ADMIN_SS);
-        document.body.classList.remove('admin-mode');
-        btn.disabled = false;
-        btn.textContent = '×';
       } else {
         flash('error', 'Delete failed.');
         btn.disabled = false;
