@@ -655,7 +655,8 @@
     try {
       const res = await fetch(`${WORKER}/bulletin/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${key}` },
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key }),
       });
 
       if (res.ok) {
