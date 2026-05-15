@@ -3,7 +3,7 @@
 A curated collection of tools, apps, and experiences — built entirely with vanilla HTML5, CSS, and JavaScript. No frameworks. No dependencies. Just the web.
 
 **Live site:** https://rhendo.gitlab.io/
-**GitLab:** https://gitlab.com/RHendo/hendos-pages
+**GitLab:** https://gitlab.com/RHendo/rhendo
 **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
