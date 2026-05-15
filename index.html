@@ -1210,6 +1210,28 @@
     colorPick.value = saved;
     applyCustom(saved);
   }
+
+  /* ── Easter egg: 5 rapid clicks on weather card ── */
+  (function(){
+    let count = 0, last = 0, timer = null;
+    document.getElementById('w-weather').addEventListener('click', function(e) {
+      const now = Date.now();
+      if (now - last > 600) count = 0;
+      count++;
+      last = now;
+      e.preventDefault();
+      clearTimeout(timer);
+      if (count >= 5) {
+        count = 0;
+        window.location.href = 'apps/secret.html';
+      } else {
+        timer = setTimeout(function() {
+          count = 0;
+          window.location.href = 'apps/weather.html';
+        }, 600);
+      }
+    }, true);
+  })();
 </script>
 
 </body>
