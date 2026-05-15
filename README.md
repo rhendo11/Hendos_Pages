@@ -116,7 +116,7 @@ Every app shares the same visual language, defined in `shared/css/base.css`.
 ## App Notes
 
 ### Bulletin Board
-`GET /bulletin` fetches all messages from Cloudflare KV (`messages` key, JSON array). `POST /bulletin` validates name (≤50 chars) + message (≤280 chars), prepends to array, caps at 100 entries, and sets a 10-minute rate-limit key per IP (`ratelimit-{ip}`, TTL 600s). Card rotation derived from message ID hash (−1.2° to +1.2°). Name dot color hashed from name string across 8 accent presets. Requires `BULLETIN_KV` namespace bound in `wrangler.toml`.
+`GET /bulletin` fetches all messages from Cloudflare KV (`messages` key, JSON array). `POST /bulletin` validates name (≤50 chars) + message (≤280 chars), prepends to array, caps at 100 entries, and sets a 10-minute rate-limit key per IP (`ratelimit-{ip}`, TTL 600s). `POST /bulletin/delete` removes a message by `id`. Card rotation derived from message ID hash (−1.2° to +1.2°). Name dot color hashed from name string across 8 accent presets. Each card has a × delete button. Requires `BULLETIN_KV` namespace bound in `wrangler.toml`.
 
 ### Daily Brief
 Three modes by time of day: **Morning** (6–11am), **Evening** (5–9pm), **Anytime** (all other hours). On load: geolocation → Open-Meteo weather → read `hendos-todos` + `hendos-calendar` localStorage → POST `/brief` to worker → typewriter render → POST `/speak` for TTS audio.
