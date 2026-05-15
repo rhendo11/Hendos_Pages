@@ -653,10 +653,10 @@
     btn.textContent = '…';
 
     try {
-      const res = await fetch(`${WORKER}/bulletin/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
+      const res = await fetch(`${WORKER}/bulletin/delete`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key }),
+        body: JSON.stringify({ id, key }),
       });
 
       if (res.ok) {
