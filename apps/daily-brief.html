@@ -184,6 +184,22 @@
     .ctrl-btn.active { color: var(--accent-light); border-color: var(--accent-border); }
     .ctrl-btn svg { width: 22px; height: 22px; fill: currentColor; pointer-events: none; }
 
+    /* ── Long-press journal hint ── */
+    .brief-text {
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @keyframes pressBloom {
+      0%   { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+      50%  { box-shadow: 0 0 0 18px rgba(217, 119, 6, 0.18); }
+      100% { box-shadow: 0 0 0 36px rgba(217, 119, 6, 0); }
+    }
+    .brief-text.press-pulse {
+      animation: pressBloom 0.35s ease-out forwards;
+      border-radius: 8px;
+    }
+
     /* ── Responsive ── */
     @media (max-width: 480px) {
       .brief-main { padding: 0 22px calc(100px + env(safe-area-inset-bottom)); }
@@ -456,6 +472,44 @@
     }
   }
 
+  async function saveToJournal(text, weather, localData) {
+    const mode    = getMode();
+    const now     = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const dateStr = todayStr();
+    try {
+      await fetch(`${WORKER}/journal/entry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: dateStr, time: timeStr, mode,
+          weather: weather ? {
+            temp: weather.temp, high: weather.high, low: weather.low,
+            condition: weather.condition, code: weather.code, unit: weather.unit,
+          } : null,
+          brief: text,
+          taskCount: localData.active.length,
+          completedToday: localData.doneCount,
+        }),
+      });
+    } catch {}
+  }
+
+  /* ── Long-press on brief → open journal ── */
+  let _pressTimer = null;
+  briefEl.addEventListener('pointerdown', () => {
+    _pressTimer = setTimeout(() => {
+      _pressTimer = null;
+      briefEl.classList.add('press-pulse');
+      setTimeout(() => { window.location.href = 'journal.html'; }, 340);
+    }, 600);
+  });
+  function _cancelPress() { clearTimeout(_pressTimer); _pressTimer = null; }
+  briefEl.addEventListener('pointerup',    _cancelPress);
+  briefEl.addEventListener('pointerleave', _cancelPress);
+  briefEl.addEventListener('pointermove',  _cancelPress);
+  briefEl.addEventListener('contextmenu',  e => e.preventDefault());
+
   async function run() {
     loadMsg.textContent = 'Composing your brief…';
 
@@ -487,6 +541,7 @@
       const text = await callBrief(weather, localData);
       setCache(text);
       showBrief(text);
+      saveToJournal(text, weather, localData);
       loadAudio(text);
     } catch {
       const text = fallbackText(getMode(), weather, localData);
