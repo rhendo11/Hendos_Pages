@@ -632,7 +632,7 @@
   <div class="dashboard">
 
     <!-- Weather Widget -->
-    <div class="widget" id="w-weather" style="cursor:pointer">
+    <a class="widget" id="w-weather" href="apps/weather.html">
       <div class="w-header">
         <span class="w-label">Weather</span>
       </div>
@@ -652,7 +652,7 @@
         </div>
       </div>
       <div class="w-empty" id="w-weather-err" style="display:none">📍 Enable location</div>
-    </div>
+    </a>
 
     <!-- Tasks Widget -->
     <div class="widget" id="w-tasks">
@@ -1216,26 +1216,6 @@
     applyCustom(saved);
   }
 
-  /* ── Easter egg: 5 rapid clicks on weather card ── */
-  (function(){
-    let count = 0, last = 0, timer = null;
-    document.getElementById('w-weather').addEventListener('click', function() {
-      const now = Date.now();
-      if (now - last > 500) count = 0;
-      count++;
-      last = now;
-      clearTimeout(timer);
-      if (count >= 5) {
-        count = 0;
-        window.location.href = 'apps/secret.html';
-      } else {
-        timer = setTimeout(function() {
-          count = 0;
-          window.location.href = 'apps/weather.html';
-        }, 350);
-      }
-    });
-  })();
 </script>
 
 </body>
