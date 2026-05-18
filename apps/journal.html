@@ -3,1000 +3,411 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Journal — Hendo</title>
+  <title>Journal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:           #0f0b06;
-      --text:         #e8d5b0;
-      --text-muted:   rgba(232, 213, 176, 0.36);
-      --accent:       #d97706;
-      --accent-light: #f59e0b;
-      --card-bg:      rgba(232, 213, 176, 0.04);
-      --card-border:  rgba(232, 213, 176, 0.08);
+      --bg:          #090704;
+      --text:        #d4b483;
+      --text-dim:    rgba(212, 180, 131, 0.35);
+      --text-faint:  rgba(212, 180, 131, 0.13);
+      --accent:      #d97706;
+      --accent-dim:  rgba(217, 119, 6, 0.35);
+      --line:        rgba(212, 180, 131, 0.07);
     }
 
     html, body {
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Inter', sans-serif;
-      overflow: hidden;
     }
 
-    /* ── Aurora ── */
-    .aurora {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-    }
-    .orb-1 {
-      width: 720px; height: 720px;
-      background: var(--o1, #92400e);
-      top: -22%; left: -14%;
-      opacity: 0.2;
-      animation: drift1 24s ease-in-out infinite alternate;
-    }
-    .orb-2 {
-      width: 540px; height: 540px;
-      background: var(--o2, #d97706);
-      top: 38%; right: -12%;
-      opacity: 0.12;
-      animation: drift2 30s ease-in-out infinite alternate;
-    }
-    .orb-3 {
-      width: 420px; height: 420px;
-      background: var(--o3, #7c2d12);
-      bottom: -12%; left: 28%;
-      opacity: 0.15;
-      animation: drift3 20s ease-in-out infinite alternate;
-    }
-    @keyframes drift1 { from { transform: translate(0,0); } to { transform: translate(55px,38px); } }
-    @keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(-48px,32px); } }
-    @keyframes drift3 { from { transform: translate(0,0); } to { transform: translate(42px,-46px); } }
-
-    /* ── Back ── */
-    .back-btn {
-      position: fixed;
-      top: calc(18px + env(safe-area-inset-top));
-      left: calc(18px + env(safe-area-inset-left));
-      z-index: 30;
-      color: var(--text-muted);
-      text-decoration: none;
-      width: 44px; height: 44px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      transition: color 0.25s;
-    }
-    .back-btn:hover { color: var(--text); }
-    .back-btn svg { width: 20px; height: 20px; }
-
-    /* ── Streak constellation ── */
-    #constellation {
-      position: fixed;
-      top: calc(20px + env(safe-area-inset-top));
-      right: calc(62px + env(safe-area-inset-right));
-      z-index: 30;
-      opacity: 0.7;
-    }
-
-    /* ── Search button ── */
-    .search-btn {
-      position: fixed;
-      top: calc(18px + env(safe-area-inset-top));
-      right: calc(18px + env(safe-area-inset-right));
-      z-index: 30;
-      color: var(--text-muted);
-      background: none;
-      border: none;
-      cursor: pointer;
-      width: 44px; height: 44px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      transition: color 0.25s;
-    }
-    .search-btn:hover { color: var(--text); }
-    .search-btn svg { width: 20px; height: 20px; }
-
-    /* ── Counter ── */
-    .counter {
-      position: fixed;
-      top: calc(28px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
-      font-size: 0.6rem;
-      font-weight: 500;
-      letter-spacing: 0.26em;
-      color: var(--text-muted);
-      white-space: nowrap;
-      text-transform: uppercase;
-    }
-
-    /* ── Nav arrows ── */
-    .nav-btn {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 30;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: rgba(232, 213, 176, 0.12);
-      width: 52px; height: 52px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      transition: color 0.25s, opacity 0.3s, transform 0.2s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .nav-btn:hover:not(:disabled) {
-      color: rgba(232, 213, 176, 0.45);
-      transform: translateY(-50%) scale(1.1);
-    }
-    .nav-btn:disabled { opacity: 0; pointer-events: none; }
-    .nav-btn svg { width: 26px; height: 26px; }
-    #nav-prev { left: calc(4px + env(safe-area-inset-left)); }
-    #nav-next { right: calc(4px + env(safe-area-inset-right)); }
-
-    /* ── Stage ── */
-    .stage {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding:
-        calc(68px + env(safe-area-inset-top))
-        calc(62px + env(safe-area-inset-right))
-        calc(88px + env(safe-area-inset-bottom))
-        calc(62px + env(safe-area-inset-left));
-      overflow: hidden;
-    }
-
-    /* ── Watermark ── */
-    .watermark {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .watermark-text {
-      font-size: clamp(4rem, 22vw, 17rem);
-      font-weight: 900;
-      color: rgba(217, 119, 6, 0.032);
-      letter-spacing: -0.02em;
-      line-height: 1;
-      text-transform: uppercase;
-      white-space: nowrap;
-      user-select: none;
-      transition: opacity 0.6s ease;
-    }
-
-    /* ── Entry container ── */
-    .entry-wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 620px;
-      width: 100%;
-      max-height: 100%;
-      overflow-y: auto;
-      scrollbar-width: none;
-      transition: opacity 0.28s ease, transform 0.28s ease;
-    }
-    .entry-wrap::-webkit-scrollbar { display: none; }
-
-    /* ── Entry header ── */
-    .entry-date {
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      color: var(--accent-light);
-      margin-bottom: 6px;
-      opacity: 0.82;
-    }
-    .entry-meta {
-      font-size: 0.62rem;
-      color: var(--text-muted);
-      letter-spacing: 0.07em;
-      margin-bottom: 26px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .mode-pip {
-      display: inline-block;
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0.65;
-      flex-shrink: 0;
-    }
-
-    .entry-divider {
-      width: 38px;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(217,119,6,0.6), transparent);
-      margin-bottom: 26px;
-    }
-
-    /* ── Brief text ── */
-    .entry-brief {
+    body {
       font-family: 'Lora', Georgia, serif;
-      font-size: clamp(0.96rem, 1.75vw, 1.16rem);
-      line-height: 1.95;
-      color: rgba(232, 213, 176, 0.87);
-      letter-spacing: 0.01em;
-      margin-bottom: 34px;
-    }
-    @keyframes wordIn {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
-    .word {
-      display: inline;
-      opacity: 0;
-      animation: wordIn 0.45s ease forwards;
-    }
-
-    /* ── Redacted / private section ── */
-    .private-section { margin-bottom: 30px; }
-
-    .redacted-bars {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-bottom: 9px;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .redacted-bar {
-      height: 13px;
-      background: rgba(8, 5, 2, 0.9);
-      border-radius: 3px;
-      position: relative;
-      overflow: hidden;
-    }
-    .redacted-bar:nth-child(1) { width: 85%; }
-    .redacted-bar:nth-child(2) { width: 66%; }
-    .redacted-bar:nth-child(3) { width: 42%; }
-    @keyframes glint {
-      0%   { transform: translateX(-120%); }
-      100% { transform: translateX(120%); }
-    }
-    .redacted-bar::after {
+
+    /* Ambient glow */
+    body::before {
       content: '';
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(217,119,6,0.28) 50%, transparent 100%);
-      animation: glint 3.8s ease-in-out infinite;
-      animation-delay: var(--d, 0s);
-    }
-    .redacted-bar:nth-child(1) { --d: 0s; }
-    .redacted-bar:nth-child(2) { --d: 0.5s; }
-    .redacted-bar:nth-child(3) { --d: 1s; }
-
-    .redacted-hint {
-      font-size: 0.58rem;
-      color: rgba(217, 119, 6, 0.38);
-      letter-spacing: 0.2em;
-      font-weight: 500;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%,   rgba(180, 83, 9, 0.05) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 20% 80%,  rgba(120, 53, 15, 0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    .private-textarea {
-      display: none;
-      width: 100%;
-      min-height: 110px;
-      background: rgba(217, 119, 6, 0.04);
-      border: 1px solid rgba(217, 119, 6, 0.16);
-      border-radius: 8px;
-      color: var(--text);
-      font-family: 'Lora', Georgia, serif;
-      font-size: 0.95rem;
-      line-height: 1.8;
-      padding: 14px 16px;
-      resize: vertical;
-      outline: none;
-      margin-bottom: 8px;
-      transition: border-color 0.25s;
-    }
-    .private-textarea::placeholder {
-      color: rgba(217, 119, 6, 0.22);
-      font-style: italic;
-    }
-    .private-textarea:focus { border-color: rgba(217, 119, 6, 0.38); }
-
-    .private-save-hint {
-      display: none;
-      font-size: 0.58rem;
-      color: rgba(217, 119, 6, 0.35);
-      letter-spacing: 0.12em;
-    }
-
-    body.unlocked .redacted-bars  { display: none; }
-    body.unlocked .redacted-hint  { display: none; }
-    body.unlocked .private-textarea   { display: block; }
-    body.unlocked .private-save-hint  { display: block; }
-
-    /* ── Entry footer ── */
-    .entry-footer {
+    /* ── Header ── */
+    .j-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px solid var(--card-border);
+      padding: calc(16px + env(safe-area-inset-top)) 24px 16px;
+      background: linear-gradient(to bottom, var(--bg) 55%, transparent);
     }
-    .footer-stat {
-      font-size: 0.6rem;
-      color: var(--text-muted);
-      letter-spacing: 0.1em;
-    }
-    .replay-btn {
-      background: none;
-      border: 1px solid rgba(217, 119, 6, 0.18);
-      color: rgba(217, 119, 6, 0.5);
-      font-size: 0.6rem;
-      letter-spacing: 0.15em;
-      padding: 6px 14px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      font-weight: 500;
-      display: flex; align-items: center; gap: 6px;
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
-    }
-    .replay-btn:hover {
-      border-color: rgba(217, 119, 6, 0.42);
-      color: var(--accent-light);
-      background: rgba(217, 119, 6, 0.06);
-    }
-    .replay-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
 
-    /* ── Timeline ── */
-    .timeline {
-      position: fixed;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
+    .back-btn {
       display: flex;
       align-items: center;
       gap: 5px;
-      max-width: calc(100vw - 100px);
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 10px 16px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 6px;
     }
-    .timeline::-webkit-scrollbar { display: none; }
+    .back-btn:hover { color: var(--text); }
+    .back-btn svg { width: 15px; height: 15px; }
 
-    .tl-dot {
-      flex-shrink: 0;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.2s;
-      position: relative;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .tl-dot.morning { width: 5px; height: 5px; background: #f59e0b; }
-    .tl-dot.evening { width: 4px; height: 4px; background: #92400e; }
-    .tl-dot.anytime { width: 3px; height: 3px; background: rgba(232,213,176,0.3); }
-    .tl-dot:not(.active) { opacity: 0.35; }
-    .tl-dot:hover { opacity: 1 !important; transform: scale(1.8); }
-
-    @keyframes dotPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.5); }
-      50%       { box-shadow: 0 0 0 4px rgba(245,158,11,0); }
-    }
-    .tl-dot.active { opacity: 1; animation: dotPulse 1.8s ease-in-out infinite; }
-
-    .tl-dot::after {
-      content: attr(data-tip);
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15,11,6,0.94);
-      border: 1px solid rgba(232,213,176,0.1);
-      color: var(--text-muted);
-      font-size: 0.56rem;
-      letter-spacing: 0.08em;
-      padding: 4px 8px;
-      border-radius: 4px;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-    .tl-dot:hover::after { opacity: 1; }
-
-    /* ── Empty state ── */
-    .empty-state {
-      text-align: center;
-      padding: 48px 24px;
-    }
-    .empty-state p {
-      font-family: 'Lora', Georgia, serif;
-      font-style: italic;
-      font-size: clamp(1rem, 2.5vw, 1.15rem);
-      color: var(--text-muted);
-      line-height: 1.85;
-      max-width: 340px;
-      margin: 0 auto;
-    }
-
-    /* ── Search overlay ── */
-    .search-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: var(--bg);
-      display: none;
-      flex-direction: column;
-      padding:
-        calc(60px + env(safe-area-inset-top))
-        20px
-        calc(20px + env(safe-area-inset-bottom))
-        20px;
-      gap: 14px;
-    }
-    .search-overlay.open { display: flex; }
-
-    .search-bar {
+    .header-center {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 0 14px;
-      flex-shrink: 0;
+      gap: 4px;
     }
-    .search-bar svg { width: 15px; height: 15px; color: var(--text-muted); flex-shrink: 0; }
-    .search-input {
+    .header-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.55;
+    }
+
+    .save-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.4s;
+      align-self: center;
+    }
+    .save-dot.show { opacity: 0.7; }
+
+    .today-btn {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .today-btn:hover { color: var(--accent); border-color: var(--accent-dim); }
+    .today-btn:disabled { opacity: 0.25; pointer-events: none; }
+
+    /* ── Main writing area ── */
+    .j-main {
       flex: 1;
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 36px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    /* ── Date heading ── */
+    .date-block {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .date-weekday {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.6;
+      margin-bottom: 5px;
+    }
+    .date-full {
+      font-size: 1.18rem;
+      font-weight: 500;
+      color: rgba(212, 180, 131, 0.8);
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Rule ── */
+    .j-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--line);
+      margin-bottom: 24px;
+    }
+
+    /* ── Textarea ── */
+    .j-textarea {
+      width: 100%;
+      min-height: 55vh;
       background: none;
       border: none;
       outline: none;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.88rem;
-      padding: 12px 0;
-    }
-    .search-input::placeholder { color: var(--text-muted); }
-    .search-close {
-      background: none; border: none; cursor: pointer;
-      color: var(--text-muted);
-      font-size: 0.6rem; letter-spacing: 0.12em;
-      font-family: 'Inter', sans-serif; font-weight: 500;
-      padding: 8px 4px;
-      transition: color 0.2s;
-    }
-    .search-close:hover { color: var(--text); }
-
-    .search-grid {
-      flex: 1;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 9px;
-      align-content: start;
-    }
-    .search-grid::-webkit-scrollbar { display: none; }
-
-    .search-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 13px;
-      cursor: pointer;
-      transition: opacity 0.18s, border-color 0.18s;
-    }
-    .search-card.dim { opacity: 0.1; }
-    .search-card.match { border-color: rgba(217,119,6,0.3); }
-    .search-card:hover { border-color: rgba(217,119,6,0.5); }
-    .sc-date {
-      font-size: 0.56rem;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--accent-light);
-      margin-bottom: 5px;
-      opacity: 0.78;
-    }
-    .sc-excerpt {
+      resize: none;
       font-family: 'Lora', Georgia, serif;
-      font-size: 0.7rem;
-      line-height: 1.6;
-      color: var(--text-muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .sc-excerpt mark {
-      background: rgba(217,119,6,0.28);
+      font-size: clamp(1rem, 2vw, 1.1rem);
+      line-height: 1.95;
       color: var(--text);
-      border-radius: 2px;
-      padding: 0 1px;
+      caret-color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+    .j-textarea::placeholder {
+      color: var(--text-faint);
+      font-style: italic;
     }
 
-    /* ── Load screen ── */
-    .load-screen {
+    /* ── Entry footer ── */
+    .j-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .word-count {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      min-height: 1em;
+    }
+
+    /* ── Nav bar ── */
+    .j-nav {
       position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: var(--bg);
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 16px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .load-spinner {
-      width: 26px; height: 26px;
-      border: 2px solid rgba(217,119,6,0.15);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-    }
-    .load-msg {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      letter-spacing: 0.16em;
+      gap: 12px;
+      z-index: 20;
     }
 
-    /* ── Responsive ── */
-    @media (max-width: 540px) {
-      .stage {
-        padding:
-          calc(68px + env(safe-area-inset-top))
-          calc(40px + env(safe-area-inset-right))
-          calc(80px + env(safe-area-inset-bottom))
-          calc(40px + env(safe-area-inset-left));
-      }
-      #nav-prev { left: 0; }
-      #nav-next { right: 0; }
-      .entry-brief { font-size: 0.94rem; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: rgba(9, 7, 4, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      white-space: nowrap;
+    }
+    .nav-btn:hover:not(:disabled) { color: var(--text); border-color: var(--accent-dim); }
+    .nav-btn:disabled { opacity: 0.2; cursor: default; }
+    .nav-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    .nav-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding: 8px 4px;
+    }
+    .nav-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      transition: background 0.3s, transform 0.3s;
+    }
+    .nav-dot.filled  { background: var(--accent); opacity: 0.45; }
+    .nav-dot.current { background: var(--accent); opacity: 0.85; transform: scale(1.4); }
+
+    @media (max-width: 480px) {
+      .j-main { padding: 8px 22px calc(88px + env(safe-area-inset-bottom)); }
+      .j-textarea { font-size: 1rem; }
+      .nav-btn span { display: none; }
     }
   </style>
 </head>
 <body>
 
-<div class="aurora">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
-
-<a class="back-btn" href="daily-brief.html" aria-label="Back to Daily Brief">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="15 18 9 12 15 6"></polyline>
-  </svg>
-</a>
-
-<svg id="constellation" width="68" height="68" viewBox="0 0 68 68" fill="none"></svg>
-
-<button class="search-btn" id="btn-search" aria-label="Search journal">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="11" cy="11" r="8"></circle>
-    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-  </svg>
-</button>
-
-<div class="counter" id="counter"></div>
-
-<button class="nav-btn" id="nav-prev" aria-label="Previous entry" disabled>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="15 18 9 12 15 6"></polyline>
-  </svg>
-</button>
-<button class="nav-btn" id="nav-next" aria-label="Next entry" disabled>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="9 18 15 12 9 6"></polyline>
-  </svg>
-</button>
-
-<div class="stage">
-  <div class="watermark"><div class="watermark-text" id="watermark-text"></div></div>
-  <div class="entry-wrap" id="entry-wrap"></div>
-</div>
-
-<div class="timeline" id="timeline"></div>
-
-<!-- Search overlay -->
-<div class="search-overlay" id="search-overlay">
-  <div class="search-bar">
+<header class="j-header">
+  <a class="back-btn" href="daily-brief.html">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    <input class="search-input" id="search-input" type="text" placeholder="Search entries…" autocomplete="off" autocorrect="off">
-    <button class="search-close" id="search-close">CLOSE</button>
-  </div>
-  <div class="search-grid" id="search-grid"></div>
-</div>
+    <span>Brief</span>
+  </a>
 
-<!-- Loading screen -->
-<div class="load-screen" id="load-screen">
-  <div class="load-spinner"></div>
-  <div class="load-msg">Opening the journal…</div>
-</div>
+  <div class="header-center">
+    <span class="header-label">Journal</span>
+    <div class="save-dot" id="save-dot"></div>
+  </div>
+
+  <button class="today-btn" id="today-btn">Today</button>
+</header>
+
+<main class="j-main">
+  <div class="date-block">
+    <div class="date-weekday" id="date-weekday"></div>
+    <div class="date-full"    id="date-full"></div>
+  </div>
+  <div class="j-rule"></div>
+  <textarea
+    class="j-textarea"
+    id="j-textarea"
+    placeholder="What's on your mind…"
+    spellcheck="true"
+    autocorrect="on"
+    autocapitalize="sentences"
+  ></textarea>
+  <div class="j-footer">
+    <span class="word-count" id="word-count"></span>
+  </div>
+</main>
+
+<nav class="j-nav">
+  <button class="nav-btn" id="nav-prev">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    <span>Prev</span>
+  </button>
+  <div class="nav-dots" id="nav-dots"></div>
+  <button class="nav-btn" id="nav-next">
+    <span>Next</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+</nav>
 
 <script>
-  const WORKER      = 'https://askhendo-worker.bigbookapp.workers.dev';
-  const PRIVATE_KEY = 'hendos-journal-private';
+  const KEY   = 'hendos-journal';
+  const today = new Date().toISOString().split('T')[0];
 
-  let entries      = [];
-  let currentIdx   = 0;
-  let transitioning = false;
-  let replayAudio  = null;
-  let saveTimer    = null;
+  let current   = today;
+  let saveTimer = null;
 
-  if (location.hash === '#admin') document.body.classList.add('unlocked');
+  const textarea  = document.getElementById('j-textarea');
+  const weekdayEl = document.getElementById('date-weekday');
+  const fullEl    = document.getElementById('date-full');
+  const countEl   = document.getElementById('word-count');
+  const saveDot   = document.getElementById('save-dot');
+  const todayBtn  = document.getElementById('today-btn');
+  const prevBtn   = document.getElementById('nav-prev');
+  const nextBtn   = document.getElementById('nav-next');
+  const dotsEl    = document.getElementById('nav-dots');
 
-  /* ── Private store ── */
-  function getPrivate() {
-    try { return JSON.parse(localStorage.getItem(PRIVATE_KEY) || '{}'); } catch { return {}; }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
   }
-  function savePrivate(id, text) {
-    const d = getPrivate();
-    if (text.trim()) d[id] = text; else delete d[id];
-    localStorage.setItem(PRIVATE_KEY, JSON.stringify(d));
+
+  function save(date, text) {
+    const entries = load();
+    if (text.trim()) entries[date] = text;
+    else delete entries[date];
+    localStorage.setItem(KEY, JSON.stringify(entries));
   }
 
-  /* ── Helpers ── */
+  function offsetDate(dateStr, delta) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + delta);
+    return dt.toISOString().split('T')[0];
+  }
+
   function formatDate(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-  }
-  function modeLabel(mode) {
-    return mode === 'morning' ? 'Morning' : mode === 'evening' ? 'Evening' : 'Midday';
-  }
-  function modeEmoji(mode) {
-    return mode === 'morning' ? '☀' : mode === 'evening' ? '🌙' : '◈';
-  }
-  function watermark(entry) {
-    const [, m, d] = entry.date.split('-').map(Number);
-    const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1];
-    return `${mo} ${d}`;
-  }
-  function escHtml(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-  function highlight(text, q) {
-    if (!q) return escHtml(text);
-    const r = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
-    return escHtml(text).replace(r, '<mark>$1</mark>');
+    const dt = new Date(y, m - 1, d);
+    return {
+      weekday: dt.toLocaleDateString('en-US', { weekday: 'long' }),
+      full:    dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+    };
   }
 
-  /* ── Typewriter ── */
-  function typewrite(text, el) {
-    el.innerHTML = '';
-    text.trim().split(/\s+/).forEach((word, i, arr) => {
-      const sp = document.createElement('span');
-      sp.className = 'word';
-      sp.textContent = word + (i < arr.length - 1 ? ' ' : '');
-      sp.style.animationDelay = `${i * 65}ms`;
-      el.appendChild(sp);
-    });
+  function updateCount() {
+    const text = textarea.value;
+    const n    = text.trim() ? text.trim().split(/\s+/).length : 0;
+    countEl.textContent = n > 0 ? `${n} word${n !== 1 ? 's' : ''}` : '';
   }
 
-  /* ── Aurora per mode ── */
-  const AURORA_MODES = {
-    morning: ['#b45309', '#d97706', '#92400e'],
-    evening: ['#7c2d12', '#431407', '#92400e'],
-    anytime: ['#92400e', '#d97706', '#7c2d12'],
-  };
-  function applyAurora(mode) {
-    const [o1, o2, o3] = AURORA_MODES[mode] || AURORA_MODES.anytime;
-    const r = document.documentElement.style;
-    r.setProperty('--o1', o1);
-    r.setProperty('--o2', o2);
-    r.setProperty('--o3', o3);
-  }
-
-  /* ── Streak constellation ── */
-  function renderConstellation() {
-    const svg = document.getElementById('constellation');
-    const n = Math.min(entries.length, 16);
-    if (n === 0) { svg.style.display = 'none'; return; }
-
-    const cx = 34, cy = 34, maxR = 26;
-    const GOLDEN = 2.399963; // 137.508° in radians
-
-    const pts = Array.from({ length: n }, (_, i) => {
-      const angle = i * GOLDEN;
-      const dist  = n === 1 ? 0 : (i / (n - 1)) * maxR;
-      return { x: cx + Math.cos(angle) * dist, y: cy + Math.sin(angle) * dist };
-    });
-
-    let html = '';
-    for (let i = 1; i < n; i++) {
-      const a = pts[i-1], b = pts[i];
-      html += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="rgba(217,119,6,0.14)" stroke-width="0.7"/>`;
-    }
-    pts.forEach((p, i) => {
-      const r2  = i === 0 ? 2.8 : 1.4;
-      const op  = i === 0 ? 0.92 : Math.max(0.22, 0.6 - i * 0.032);
-      html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r2}" fill="#f59e0b" opacity="${op.toFixed(2)}"/>`;
-    });
-
-    svg.innerHTML = html;
-  }
-
-  /* ── Timeline ── */
-  function renderTimeline() {
-    const tl = document.getElementById('timeline');
-    tl.innerHTML = '';
-    // oldest on left → iterate backwards (entries[last] = oldest)
-    for (let i = entries.length - 1; i >= 0; i--) {
-      const e = entries[i];
+  function renderDots() {
+    const entries = load();
+    dotsEl.innerHTML = '';
+    for (let i = -2; i <= 2; i++) {
+      const d   = offsetDate(current, i);
       const dot = document.createElement('div');
-      dot.className = `tl-dot ${e.mode}${i === currentIdx ? ' active' : ''}`;
-      dot.dataset.tip = formatDate(e.date) + ' · ' + modeLabel(e.mode);
-      dot.addEventListener('click', () => navigateTo(i, i > currentIdx ? 'prev' : 'next'));
-      tl.appendChild(dot);
-    }
-    requestAnimationFrame(() => {
-      const active = tl.querySelector('.tl-dot.active');
-      if (active) active.scrollIntoView({ inline: 'center', behavior: 'smooth' });
-    });
-  }
-
-  /* ── Nav state ── */
-  function updateNav() {
-    document.getElementById('nav-prev').disabled = currentIdx >= entries.length - 1;
-    document.getElementById('nav-next').disabled = currentIdx <= 0;
-    const total = entries.length;
-    document.getElementById('counter').textContent =
-      total > 1 ? `${total - currentIdx} of ${total}` : '';
-  }
-
-  /* ── Build entry HTML ── */
-  function buildEntry(entry) {
-    const priv = getPrivate()[entry.id] || '';
-    const weatherStr = entry.weather
-      ? `${entry.weather.temp}°${entry.weather.unit} · ${entry.weather.condition}`
-      : '';
-    const meta = [entry.time, modeLabel(entry.mode) + ' ' + modeEmoji(entry.mode), weatherStr]
-      .filter(Boolean).join(' · ');
-    const taskLabel = `${entry.taskCount ?? 0} task${(entry.taskCount ?? 0) !== 1 ? 's' : ''} · ${entry.completedToday ?? 0} done`;
-
-    return `
-      <div class="entry-date">${formatDate(entry.date)}</div>
-      <div class="entry-meta"><span class="mode-pip"></span>${escHtml(meta)}</div>
-      <div class="entry-divider"></div>
-      <div class="entry-brief" id="brief-words"></div>
-      <div class="private-section">
-        <div class="redacted-bars">
-          <div class="redacted-bar"></div>
-          <div class="redacted-bar"></div>
-          <div class="redacted-bar"></div>
-        </div>
-        <textarea class="private-textarea" placeholder="Write here. This stays on your device only." rows="5">${escHtml(priv)}</textarea>
-        <div class="private-save-hint">Saved automatically · never leaves this device</div>
-        <div class="redacted-hint">🔒 Private entry</div>
-      </div>
-      <div class="entry-footer">
-        <div class="footer-stat">${taskLabel}</div>
-        <button class="replay-btn" id="replay-btn">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          Replay
-        </button>
-      </div>
-    `;
-  }
-
-  /* ── Setup listeners for rendered entry ── */
-  function setupListeners(entry, wrap) {
-    const ta = wrap.querySelector('.private-textarea');
-    if (ta) {
-      ta.addEventListener('input', () => {
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => savePrivate(entry.id, ta.value), 600);
-      });
-    }
-
-    const btn = wrap.querySelector('#replay-btn');
-    if (btn) {
-      btn.addEventListener('click', async () => {
-        if (replayAudio) { replayAudio.pause(); replayAudio = null; }
-        btn.disabled = true;
-        btn.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Loading…`;
-        try {
-          const res = await fetch(`${WORKER}/speak`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: entry.brief }),
-          });
-          if (!res.ok) throw new Error();
-          replayAudio = new Audio(URL.createObjectURL(await res.blob()));
-          replayAudio.play();
-          btn.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Playing`;
-          replayAudio.onended = () => {
-            btn.disabled = false;
-            btn.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Replay`;
-            replayAudio = null;
-          };
-        } catch {
-          btn.disabled = false;
-          btn.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Replay`;
-        }
-      });
+      dot.className = 'nav-dot';
+      if (i === 0)        dot.classList.add('current');
+      else if (entries[d]) dot.classList.add('filled');
+      dotsEl.appendChild(dot);
     }
   }
 
-  /* ── Render entry with transition ── */
-  async function renderEntry(idx, direction) {
-    const wrap = document.getElementById('entry-wrap');
-    const entry = entries[idx];
-
-    // Update watermark
-    document.getElementById('watermark-text').textContent = entry ? watermark(entry) : '';
-
-    // Apply aurora for this entry's mode
-    if (entry) applyAurora(entry.mode);
-
-    if (!entry) {
-      wrap.style.opacity = '1';
-      wrap.style.transform = '';
-      wrap.innerHTML = `<div class="empty-state"><p>"The first page of any journal is always the hardest to fill."</p></div>`;
-      return;
-    }
-
-    if (direction) {
-      // Exit current
-      wrap.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-      wrap.style.opacity    = '0';
-      wrap.style.transform  = direction === 'prev' ? 'translateY(-22px)' : 'translateY(22px)';
-      await new Promise(r => setTimeout(r, 270));
-    }
-
-    // Set content
-    wrap.innerHTML = buildEntry(entry);
-    setupListeners(entry, wrap);
-
-    // Enter animation
-    const fromY = direction === 'prev' ? '22px' : direction === 'next' ? '-22px' : '14px';
-    wrap.style.transition = 'none';
-    wrap.style.opacity    = '0';
-    wrap.style.transform  = `translateY(${fromY})`;
-    wrap.getBoundingClientRect(); // force reflow
-    wrap.style.transition = 'opacity 0.38s ease, transform 0.38s ease';
-    wrap.style.opacity    = '1';
-    wrap.style.transform  = 'translateY(0)';
-
-    // Scroll entry to top
-    wrap.scrollTop = 0;
-
-    // Typewrite
-    setTimeout(() => {
-      const el = document.getElementById('brief-words');
-      if (el) typewrite(entry.brief, el);
-    }, direction ? 360 : 80);
+  function loadDate(date) {
+    current = date;
+    const { weekday, full } = formatDate(date);
+    weekdayEl.textContent = weekday;
+    fullEl.textContent    = full;
+    textarea.value        = load()[date] || '';
+    updateCount();
+    renderDots();
+    nextBtn.disabled  = date >= today;
+    todayBtn.disabled = date === today;
   }
 
-  /* ── Navigate ── */
-  async function navigateTo(idx, direction) {
-    if (idx < 0 || idx >= entries.length || transitioning) return;
-    if (replayAudio) { replayAudio.pause(); replayAudio = null; }
-    transitioning = true;
-    currentIdx = idx;
-    updateNav();
-    renderTimeline();
-    await renderEntry(idx, direction);
-    transitioning = false;
+  function changeDay(delta) {
+    const next = offsetDate(current, delta);
+    if (next > today) return;
+    loadDate(next);
+    textarea.focus();
   }
 
-  /* ── Init ── */
-  async function init() {
-    try {
-      const res = await fetch(`${WORKER}/journal`);
-      if (!res.ok) throw new Error();
-      entries = await res.json();
-    } catch {
-      entries = [];
-    }
+  todayBtn.addEventListener('click', () => { loadDate(today); textarea.focus(); });
+  prevBtn.addEventListener('click',  () => changeDay(-1));
+  nextBtn.addEventListener('click',  () => changeDay(1));
 
-    document.getElementById('load-screen').style.display = 'none';
-    renderConstellation();
-
-    if (entries.length === 0) {
-      document.getElementById('counter').textContent = '';
-      document.getElementById('entry-wrap').innerHTML = `<div class="empty-state"><p>"The first page of any journal is always the hardest to fill."</p></div>`;
-      return;
-    }
-
-    currentIdx = 0;
-    updateNav();
-    renderTimeline();
-    await renderEntry(0, null);
-  }
-
-  /* ── Nav buttons ── */
-  document.getElementById('nav-prev').addEventListener('click', () => {
-    if (currentIdx < entries.length - 1) navigateTo(currentIdx + 1, 'prev');
-  });
-  document.getElementById('nav-next').addEventListener('click', () => {
-    if (currentIdx > 0) navigateTo(currentIdx - 1, 'next');
+  textarea.addEventListener('input', () => {
+    updateCount();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      save(current, textarea.value);
+      renderDots();
+      saveDot.classList.add('show');
+      setTimeout(() => saveDot.classList.remove('show'), 1000);
+    }, 400);
   });
 
-  /* ── Keyboard ── */
+  // Arrow key navigation when not typing
   document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
-    if (e.key === 'ArrowLeft'  && currentIdx < entries.length - 1) navigateTo(currentIdx + 1, 'prev');
-    if (e.key === 'ArrowRight' && currentIdx > 0)                  navigateTo(currentIdx - 1, 'next');
+    if (document.activeElement === textarea) return;
+    if (e.key === 'ArrowLeft')  changeDay(-1);
+    if (e.key === 'ArrowRight') changeDay(1);
   });
 
-  /* ── Swipe ── */
-  let swipeX = 0, swipeY = 0;
-  document.addEventListener('touchstart', e => {
-    swipeX = e.touches[0].clientX;
-    swipeY = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener('touchend', e => {
-    if (document.getElementById('search-overlay').classList.contains('open')) return;
-    const dx = e.changedTouches[0].clientX - swipeX;
-    const dy = e.changedTouches[0].clientY - swipeY;
-    if (Math.abs(dx) < 44 || Math.abs(dy) > Math.abs(dx) * 0.75) return;
-    if (dx < 0 && currentIdx < entries.length - 1) navigateTo(currentIdx + 1, 'prev');
-    if (dx > 0 && currentIdx > 0)                  navigateTo(currentIdx - 1, 'next');
-  }, { passive: true });
-
-  /* ── Search ── */
-  const overlay    = document.getElementById('search-overlay');
-  const searchInp  = document.getElementById('search-input');
-  const searchGrid = document.getElementById('search-grid');
-
-  document.getElementById('btn-search').addEventListener('click', () => {
-    overlay.classList.add('open');
-    renderSearchGrid('');
-    setTimeout(() => searchInp.focus(), 80);
-  });
-  document.getElementById('search-close').addEventListener('click', closeSearch);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
-  searchInp.addEventListener('input', () => renderSearchGrid(searchInp.value));
-
-  function closeSearch() {
-    overlay.classList.remove('open');
-    searchInp.value = '';
-  }
-
-  function renderSearchGrid(q) {
-    const query = q.trim().toLowerCase();
-    searchGrid.innerHTML = '';
-    entries.forEach((e, idx) => {
-      const matches = !query || e.brief.toLowerCase().includes(query);
-      const card = document.createElement('div');
-      card.className = `search-card${matches ? ' match' : ' dim'}`;
-      card.innerHTML = `
-        <div class="sc-date">${formatDate(e.date)} · ${modeLabel(e.mode)}</div>
-        <div class="sc-excerpt">${highlight(e.brief.slice(0, 130), q.trim())}</div>
-      `;
-      card.addEventListener('click', () => {
-        closeSearch();
-        navigateTo(idx, idx > currentIdx ? 'prev' : 'next');
-      });
-      searchGrid.appendChild(card);
-    });
-  }
-
-  init();
+  loadDate(today);
+  textarea.focus();
 </script>
+
 </body>
 </html>
