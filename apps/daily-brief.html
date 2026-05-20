@@ -55,14 +55,11 @@
     .brief-main {
       position: relative;
       z-index: 1;
-      max-width: 620px;
-      width: 100%;
-      padding: max(40px, 8vh) 32px calc(120px + env(safe-area-inset-bottom));
+      max-width: 580px;
+      width: calc(100% - 48px);
+      padding: max(40px, 8vh) 0 calc(120px + env(safe-area-inset-bottom));
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      margin: auto 0;
+      margin: auto;
     }
 
     /* ── Time & date ── */
@@ -104,12 +101,12 @@
 
     /* ── Brief text ── */
     .brief-text {
-      font-size: clamp(0.98rem, 2.1vw, 1.2rem);
+      font-size: clamp(0.98rem, 2.1vw, 1.18rem);
       font-weight: 400;
-      line-height: 1.85;
+      line-height: 1.9;
       color: rgba(255,255,255,0.82);
       letter-spacing: 0.018em;
-      width: 100%;
+      text-align: left;
     }
     @keyframes wordIn {
       from { opacity: 0; }
@@ -126,6 +123,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 18px;
       padding: 16px 0;
     }
