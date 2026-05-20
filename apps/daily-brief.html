@@ -108,14 +108,9 @@
       letter-spacing: 0.018em;
       text-align: left;
     }
-    @keyframes wordIn {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
-    .word {
-      display: inline;
-      opacity: 0;
-      animation: wordIn 0.5s ease forwards;
+    @keyframes briefIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
     /* ── Loading ── */
@@ -383,15 +378,10 @@
   }
 
   function typewrite(text, container) {
-    container.innerHTML = '';
-    const words = text.trim().split(/\s+/);
-    words.forEach((word, i) => {
-      const span = document.createElement('span');
-      span.className = 'word';
-      span.textContent = word + (i < words.length - 1 ? ' ' : '');
-      span.style.animationDelay = `${i * 52}ms`;
-      container.appendChild(span);
-    });
+    container.textContent = text;
+    container.style.animation = 'none';
+    void container.offsetWidth;
+    container.style.animation = 'briefIn 1.4s ease forwards';
   }
 
   function fallbackText(mode, weather, localData) {
