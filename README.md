@@ -2,7 +2,7 @@
 
 A curated collection of tools, apps, and experiences — built entirely with vanilla HTML5, CSS, and JavaScript. No frameworks. No dependencies. Just the web.
 
-**Live site:** https://rhendo.gitlab.io/
+**Live site:** https://rhendo.gitlab.io/rhendo/
 **GitLab:** https://gitlab.com/RHendo/rhendo
 **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
@@ -70,7 +70,7 @@ Hendos_Pages/
 ### Frontend
 All apps are static HTML files deployed to **GitLab Pages** via CI/CD. Each app is fully self-contained — one `.html` file per app, no build step, no bundler.
 
-- **Hosting:** GitLab Pages (`https://rhendo.gitlab.io/`)
+- **Hosting:** GitLab Pages (`https://rhendo.gitlab.io/rhendo/`)
 - **Deployment:** Push to `main` → `.gitlab-ci.yml` triggers automatic deploy
 - **Stack:** Vanilla HTML5, CSS3, JavaScript (ES2020+)
 - **Font:** Inter (Google Fonts) — weights 300–900
