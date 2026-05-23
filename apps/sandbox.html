@@ -54,7 +54,7 @@
     /* ── All rules scoped to #physics-sandbox-container ───────────── */
     #physics-sandbox-container {
       overflow: hidden;
-      touch-action: none;        /* hand all touch to Matter.js */
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -86,17 +86,23 @@
       -webkit-backdrop-filter: blur(22px);
       z-index: 10;
       white-space: nowrap;
+      overflow-x: auto;
+      max-width: calc(100vw - 24px);
     }
+    /* Hide scrollbar on the control bar */
+    #psc-ui::-webkit-scrollbar { display: none; }
+    #psc-ui { scrollbar-width: none; }
 
-    /* Shape selector buttons */
+    /* ── Shape selector buttons ── */
     #physics-sandbox-container [data-psc-shape] {
-      width: 44px; height: 44px;
-      border-radius: 9px;
+      width: 36px; height: 36px;
+      border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.08);
       background: transparent;
       color: rgba(255,255,255,0.35);
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
       transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
     }
     #physics-sandbox-container [data-psc-shape]:hover {
@@ -105,44 +111,107 @@
       color: rgba(255,255,255,0.7);
     }
     #physics-sandbox-container [data-psc-shape].psc-active {
-      background: rgba(124,58,237,0.18);
-      border-color: rgba(124,58,237,0.5);
-      color: #a78bfa;
-      box-shadow: 0 0 14px rgba(124,58,237,0.18);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      color: var(--accent-light);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    /* ── Material preset buttons ── */
+    #physics-sandbox-container .psc-mat {
+      padding: 0 9px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: rgba(255,255,255,0.32);
+      font-family: system-ui, sans-serif;
+      font-size: 0.57rem; font-weight: 700;
+      letter-spacing: 0.09em; text-transform: uppercase;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    #physics-sandbox-container .psc-mat:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(167,139,250,0.3);
+      color: rgba(255,255,255,0.7);
+    }
+    #physics-sandbox-container .psc-mat.psc-active {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      color: var(--accent-light);
+    }
+
+    /* ── Size slider ── */
+    #psc-size-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px; height: 4px;
+      background: rgba(255,255,255,0.10);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      outline: none;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    #psc-size-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      background: var(--accent, #7c3aed);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 50%, transparent);
+      transition: box-shadow 0.15s;
+    }
+    #psc-size-slider:hover::-webkit-slider-thumb {
+      box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+    #psc-size-slider::-moz-range-thumb {
+      width: 13px; height: 13px;
+      background: var(--accent, #7c3aed);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
     }
 
     .psc-sep {
-      width: 1px; height: 22px;
+      width: 1px; height: 20px;
       background: rgba(255,255,255,0.07);
       margin: 0 2px; flex-shrink: 0;
     }
 
     #psc-count {
       font-family: system-ui, sans-serif;
-      font-size: 0.62rem; letter-spacing: 0.07em;
+      font-size: 0.6rem; letter-spacing: 0.07em;
       color: rgba(255,255,255,0.22);
       font-variant-numeric: tabular-nums;
-      min-width: 52px; text-align: center;
+      min-width: 48px; text-align: center;
+      flex-shrink: 0;
     }
 
     #psc-fps {
       font-family: system-ui, sans-serif;
-      font-size: 0.58rem; letter-spacing: 0.06em;
+      font-size: 0.57rem; letter-spacing: 0.06em;
       color: rgba(255,255,255,0.12);
       font-variant-numeric: tabular-nums;
-      min-width: 38px; text-align: right;
+      min-width: 36px; text-align: right;
+      flex-shrink: 0;
     }
 
     #psc-reset {
-      padding: 5px 13px;
+      padding: 0 11px;
+      height: 30px;
       background: transparent;
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 7px;
       color: rgba(255,255,255,0.25);
       font-family: system-ui, sans-serif;
-      font-size: 0.6rem; font-weight: 600;
+      font-size: 0.58rem; font-weight: 600;
       letter-spacing: 0.12em; text-transform: uppercase;
       cursor: pointer;
+      flex-shrink: 0;
       transition: border-color 0.15s, color 0.15s;
     }
     #psc-reset:hover {
@@ -150,7 +219,25 @@
       color: rgba(239,68,68,0.65);
     }
 
-    /* Object limit warning — fades in/out */
+    /* ── Screenshot button ── */
+    #psc-shot {
+      width: 30px; height: 30px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: rgba(255,255,255,0.28);
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    #psc-shot:hover {
+      border-color: rgba(167,139,250,0.3);
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── Object limit warning ── */
     #psc-warn {
       position: absolute;
       top: 14px; left: 50%;
@@ -170,7 +257,7 @@
     }
     #psc-warn.psc-show { opacity: 1; }
 
-    /* Keyboard hint — bottom-left */
+    /* ── Keyboard hint ── */
     #psc-hint {
       position: absolute;
       bottom: 30px; left: 14px;
@@ -186,28 +273,42 @@
   <canvas id="psc-canvas"></canvas>
   <div id="psc-warn">Object limit reached</div>
 
-  <!-- Control bar: shape selector · count · reset · fps -->
+  <!-- Control bar: shapes · materials · size · count · reset · screenshot · fps -->
   <div id="psc-ui">
     <button data-psc-shape="box" title="Box [1]">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2.5"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2.5"/></svg>
     </button>
     <button data-psc-shape="circle" title="Circle [2]">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/></svg>
     </button>
     <button data-psc-shape="triangle" title="Triangle [3]">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 3 22 21 2 21"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 3 22 21 2 21"/></svg>
     </button>
+    <button data-psc-shape="pentagon" title="Pentagon [4]">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12,3 20.56,9.22 17.29,19.28 6.71,19.28 3.44,9.22"/></svg>
+    </button>
+    <button data-psc-shape="hexagon" title="Hexagon [5]">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12,3 19.79,7.5 19.79,16.5 12,21 4.21,16.5 4.21,7.5"/></svg>
+    </button>
+    <div class="psc-sep"></div>
+    <button class="psc-mat" data-psc-mat="wood">Wood</button>
+    <button class="psc-mat" data-psc-mat="rubber">Rubber</button>
+    <button class="psc-mat" data-psc-mat="ice">Ice</button>
+    <button class="psc-mat" data-psc-mat="glass">Glass</button>
+    <div class="psc-sep"></div>
+    <input type="range" id="psc-size-slider" min="0.4" max="2.0" step="0.1" title="Spawn size">
     <div class="psc-sep"></div>
     <span id="psc-count">0 / 150</span>
     <div class="psc-sep"></div>
     <button id="psc-reset">Reset</button>
+    <button id="psc-shot" title="Screenshot">📷</button>
     <div class="psc-sep"></div>
     <span id="psc-fps">-- fps</span>
   </div>
 
   <div id="psc-hint">
     Click → spawn &nbsp;·&nbsp; Drag → throw<br>
-    Right-click → delete &nbsp;·&nbsp; 1 2 3 → shape
+    Right-click → delete &nbsp;·&nbsp; 1–5 → shape
   </div>
 
   <script>
@@ -221,7 +322,6 @@
 
     const CDN = 'https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js';
 
-    // Boot: use existing Matter.js or dynamically load from CDN
     function boot() {
       if (typeof Matter === 'undefined') {
         const s = document.createElement('script');
@@ -234,12 +334,35 @@
         };
         document.head.appendChild(s);
       } else {
-        requestAnimationFrame(init);  // rAF ensures container has layout dimensions
+        requestAnimationFrame(init);
       }
     }
 
+    // ── Color helpers ─────────────────────────────────────────────────
+
+    function parseColorToHex(cssColor) {
+      const s = (cssColor || '').trim();
+      if (/^#[0-9a-f]{6}$/i.test(s)) return s;
+      if (/^#[0-9a-f]{3}$/i.test(s)) return '#'+s[1]+s[1]+s[2]+s[2]+s[3]+s[3];
+      const m = s.match(/rgba?\s*\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+      if (m) return '#'+[m[1],m[2],m[3]].map(n=>parseInt(n).toString(16).padStart(2,'0')).join('');
+      return '#7c3aed';
+    }
+
+    function hexToRgbStr(hex) {
+      const h = hex.replace('#','');
+      return `${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)}`;
+    }
+
+    // Read 6 theme colors from the active CSS design tokens
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      return ['--accent','--accent-light','--accent-lighter',
+              '--orb-1-color','--orb-2-color','--orb-3-color']
+        .map(v => parseColorToHex(s.getPropertyValue(v)));
+    }
+
     function init() {
-      // ── PHYSICS SETUP ──────────────────────────────────────────────
       const { Engine, Render, Runner, Bodies, Body, World,
               Mouse, MouseConstraint, Events, Composite, Query } = Matter;
 
@@ -252,11 +375,33 @@
       const cw = () => canvas.width;
       const ch = () => canvas.height;
 
-      // enableSleeping: bodies at rest use no CPU
+      // ── Theme colors (read once at init) ─────────────────────────────
+      const themeColors = getThemeColors();
+      const accentRgb   = hexToRgbStr(parseColorToHex(
+        getComputedStyle(document.documentElement).getPropertyValue('--accent')
+      ));
+
+      // ── Material presets ─────────────────────────────────────────────
+      const MATERIALS = {
+        wood:   { restitution: 0.45, friction: 0.55, frictionAir: 0.012 },
+        rubber: { restitution: 0.90, friction: 0.80, frictionAir: 0.015 },
+        ice:    { restitution: 0.10, friction: 0.02, frictionAir: 0.001 },
+        glass:  { restitution: 0.60, friction: 0.10, frictionAir: 0.008 },
+      };
+      let activeMaterial = 'wood';
+
+      // ── Spawn size (persisted) ────────────────────────────────────────
+      let sizeMultiplier = parseFloat(localStorage.getItem('psc-size') || '1');
+      const sizeSlider = document.getElementById('psc-size-slider');
+      sizeSlider.value = sizeMultiplier;
+      sizeSlider.addEventListener('input', () => {
+        sizeMultiplier = parseFloat(sizeSlider.value);
+        localStorage.setItem('psc-size', sizeMultiplier);
+      });
+
+      // ── Physics setup ─────────────────────────────────────────────────
       const engine = Engine.create({ enableSleeping: true });
 
-      // background: 'transparent' → Matter uses clearRect each frame
-      // so the aurora CSS background shows through the canvas
       const render = Render.create({
         canvas,
         engine,
@@ -268,43 +413,34 @@
         },
       });
 
-      // Fixed 60 fps timestep for stable, deterministic physics
       const runner = Runner.create({ isFixed: true, delta: 1000 / 60 });
       Render.run(render);
       Runner.run(runner, engine);
 
-      // ── WORLD BOUNDARIES ──────────────────────────────────────────
+      // ── World boundaries ──────────────────────────────────────────────
       const WALL = 80;
-      let walls  = [];
+      let walls = [];
 
       function buildWalls() {
         const w = cw(), h = ch();
         const o = { isStatic: true, label: 'wall', render: { visible: false } };
         return [
-          Bodies.rectangle(w / 2,         h + WALL / 2, w * 3, WALL,  o),  // floor
-          Bodies.rectangle(w / 2,        -WALL / 2,     w * 3, WALL,  o),  // ceiling
-          Bodies.rectangle(-WALL / 2,     h / 2,        WALL,  h * 3, o),  // left
-          Bodies.rectangle(w + WALL / 2,  h / 2,        WALL,  h * 3, o),  // right
+          Bodies.rectangle(w / 2,        h + WALL / 2, w * 3, WALL,  o),
+          Bodies.rectangle(w / 2,       -WALL / 2,     w * 3, WALL,  o),
+          Bodies.rectangle(-WALL / 2,    h / 2,        WALL,  h * 3, o),
+          Bodies.rectangle(w + WALL / 2, h / 2,        WALL,  h * 3, o),
         ];
       }
       walls = buildWalls();
       World.add(engine.world, walls);
 
-      // ── INPUT HANDLING ─────────────────────────────────────────────
-      const COLORS = [
-        '#7c3aed','#8b5cf6','#a78bfa','#6d28d9',
-        '#2563eb','#3b82f6','#60a5fa',
-        '#0891b2','#06b6d4','#22d3ee',
-        '#4f46e5','#6366f1','#818cf8',
-      ];
-
+      // ── Input state ───────────────────────────────────────────────────
       const MAX = 150;
       let activeShape = 'box';
-      let isDragging  = false;  // a Matter.js drag is active
-      let hadDrag     = false;  // drag occurred during this mouse press
-      let mouseHist   = [];     // mouse position samples for throw velocity
+      let isDragging  = false;
+      let hadDrag     = false;
+      let mouseHist   = [];
 
-      // Matter.js mouse constraint handles body picking and dragging
       const mjs    = Mouse.create(canvas);
       const mConst = MouseConstraint.create(engine, {
         mouse: mjs,
@@ -313,7 +449,6 @@
       World.add(engine.world, mConst);
       render.mouse = mjs;
 
-      // Sample mouse position each physics step during a drag
       Events.on(engine, 'afterUpdate', () => {
         if (!isDragging) return;
         mouseHist.push({ x: mjs.position.x, y: mjs.position.y, t: performance.now() });
@@ -327,12 +462,10 @@
       });
 
       Events.on(mConst, 'enddrag', e => {
-        // Convert recent mouse velocity into a throw impulse
         if (e.body && mouseHist.length >= 3) {
           const tail = mouseHist.slice(-5);
           const a = tail[0], b = tail[tail.length - 1];
           const dt = Math.max((b.t - a.t) / 1000, 0.004);
-          // Scale: screen px/s → Matter.js px/step at 60fps (damped slightly)
           const scale = (1 / 60) * 0.55;
           Body.setVelocity(e.body, {
             x: ((b.x - a.x) / dt) * scale,
@@ -344,11 +477,10 @@
         canvas.classList.remove('grabbing');
       });
 
-      // Spawn on click only when the mouse hasn't dragged a body
       let clickPos = null, didMove = false;
 
       canvas.addEventListener('mousedown', e => {
-        e.stopPropagation();  // don't bubble scroll or other parent handlers
+        e.stopPropagation();
         if (e.button === 0) { clickPos = { x: e.offsetX, y: e.offsetY }; didMove = false; }
         if (e.button === 2) { e.preventDefault(); deleteAt(e.offsetX, e.offsetY); }
       });
@@ -366,50 +498,55 @@
 
       canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-      // Keyboard: 1/2/3 switch shapes
       const onKey = e => {
         if (e.key === '1') setShape('box');
         if (e.key === '2') setShape('circle');
         if (e.key === '3') setShape('triangle');
+        if (e.key === '4') setShape('pentagon');
+        if (e.key === '5') setShape('hexagon');
       };
       document.addEventListener('keydown', onKey);
 
-      // Scroll over canvas cycles shapes without hijacking page scroll
+      const SHAPES = ['box', 'circle', 'triangle', 'pentagon', 'hexagon'];
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
-        const list = ['box', 'circle', 'triangle'];
-        setShape(list[(list.indexOf(activeShape) + (e.deltaY > 0 ? 1 : -1) + 3) % 3]);
+        setShape(SHAPES[(SHAPES.indexOf(activeShape) + (e.deltaY > 0 ? 1 : -1) + SHAPES.length) % SHAPES.length]);
       }, { passive: false });
 
-      // Touch: only block propagation on single-touch (preserves pinch-zoom / two-finger scroll)
       canvas.addEventListener('touchstart', e => {
         if (e.touches.length === 1) e.stopPropagation();
       }, { passive: true });
 
-      // ── RENDERING ─────────────────────────────────────────────────
+      // ── Spawn ─────────────────────────────────────────────────────────
       function spawnAt(x, y) {
         if (nonStatic().length >= MAX) { flashWarn(); return; }
 
-        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-        // Size relative to canvas width so objects feel right on any screen
-        const base  = Math.min(cw(), ch()) * 0.055;
+        const color = themeColors[Math.floor(Math.random() * themeColors.length)];
+        const base  = Math.min(cw(), ch()) * 0.055 * sizeMultiplier;
         const size  = base * (0.7 + Math.random() * 0.6);
+        const mat   = MATERIALS[activeMaterial];
         const opts  = {
-          restitution: 0.45, friction: 0.55, frictionAir: 0.012,
+          restitution: mat.restitution,
+          friction:    mat.friction,
+          frictionAir: mat.frictionAir,
           render: { fillStyle: color + 'dd', strokeStyle: color, lineWidth: 1 },
         };
 
         let body;
         if (activeShape === 'box') {
-          // Slight aspect ratio variation + chamfered corners
           body = Bodies.rectangle(x, y, size, size * (0.8 + Math.random() * 0.4),
             { ...opts, chamfer: { radius: 3 } });
           Body.setAngle(body, (Math.random() - 0.5) * 0.5);
         } else if (activeShape === 'circle') {
           body = Bodies.circle(x, y, size * 0.6, opts);
-        } else {
-          // Polygon with 3 sides = equilateral triangle
+        } else if (activeShape === 'triangle') {
           body = Bodies.polygon(x, y, 3, size * 0.9, opts);
+          Body.setAngle(body, Math.random() * Math.PI * 2);
+        } else if (activeShape === 'pentagon') {
+          body = Bodies.polygon(x, y, 5, size * 0.9, opts);
+          Body.setAngle(body, Math.random() * Math.PI * 2);
+        } else {
+          body = Bodies.polygon(x, y, 6, size * 0.9, opts);
           Body.setAngle(body, Math.random() * Math.PI * 2);
         }
 
@@ -426,11 +563,18 @@
         return Composite.allBodies(engine.world).filter(b => !b.isStatic);
       }
 
-      // ── UI & UTILS ────────────────────────────────────────────────
+      // ── UI helpers ────────────────────────────────────────────────────
       function setShape(s) {
         activeShape = s;
         container.querySelectorAll('[data-psc-shape]').forEach(btn =>
           btn.classList.toggle('psc-active', btn.dataset.pscShape === s)
+        );
+      }
+
+      function setMaterial(m) {
+        activeMaterial = m;
+        container.querySelectorAll('.psc-mat').forEach(btn =>
+          btn.classList.toggle('psc-active', btn.dataset.pscMat === m)
         );
       }
 
@@ -445,7 +589,7 @@
         warnTimer = setTimeout(() => warnEl.classList.remove('psc-show'), 1800);
       }
 
-      // FPS — sampled once per second via afterRender event
+      // ── FPS counter ───────────────────────────────────────────────────
       let fpsFrames = 0, fpsLast = performance.now();
       Events.on(render, 'afterRender', () => {
         fpsFrames++;
@@ -456,15 +600,12 @@
         }
       });
 
-      // Draw floor and wall surfaces over the physics scene each frame.
-      // Uses canvas 2D context directly for gradient glow lines that sit
-      // exactly at the collision boundaries (y=H for floor, x=0/W for walls).
+      // ── Floor / wall glow overlay ─────────────────────────────────────
       Events.on(render, 'afterRender', () => {
         const ctx = render.context;
         const w = cw(), h = ch();
-        const a = 'rgba(124,58,237,';   // accent purple — matches site midnight theme
+        const a = `rgba(${accentRgb},`;
 
-        // Floor: gradient fade + 1px glow line at the collision surface
         const fg = ctx.createLinearGradient(0, h - 80, 0, h);
         fg.addColorStop(0, a + '0)');
         fg.addColorStop(1, a + '0.10)');
@@ -473,7 +614,6 @@
         ctx.fillStyle = a + '0.55)';
         ctx.fillRect(0, h - 1, w, 1);
 
-        // Left wall: gradient fade + 1px glow line
         const lg = ctx.createLinearGradient(0, 0, 28, 0);
         lg.addColorStop(0, a + '0.09)');
         lg.addColorStop(1, a + '0)');
@@ -482,7 +622,6 @@
         ctx.fillStyle = a + '0.45)';
         ctx.fillRect(0, 0, 1, h);
 
-        // Right wall: gradient fade + 1px glow line
         const rg = ctx.createLinearGradient(w - 28, 0, w, 0);
         rg.addColorStop(0, a + '0)');
         rg.addColorStop(1, a + '0.09)');
@@ -492,16 +631,25 @@
         ctx.fillRect(w - 1, 0, 1, h);
       });
 
-      // Button wiring
+      // ── Button wiring ────────────────────────────────────────────────
       container.querySelectorAll('[data-psc-shape]').forEach(btn =>
         btn.addEventListener('click', () => setShape(btn.dataset.pscShape))
+      );
+      container.querySelectorAll('.psc-mat').forEach(btn =>
+        btn.addEventListener('click', () => setMaterial(btn.dataset.pscMat))
       );
       document.getElementById('psc-reset').addEventListener('click', () => {
         nonStatic().forEach(b => World.remove(engine.world, b));
         syncCount();
       });
+      document.getElementById('psc-shot').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `sandbox-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
 
-      // Every 3s: remove sleeping bodies when crowded + purge escapees
+      // ── Sleep cleanup + escapee purge ─────────────────────────────────
       const sleepTick = setInterval(() => {
         const bodies = nonStatic();
         if (bodies.length > 100)
@@ -512,7 +660,7 @@
         syncCount();
       }, 3000);
 
-      // Resize: fit canvas to container, rebuild walls
+      // ── Resize ────────────────────────────────────────────────────────
       const onResize = () => {
         const w = container.offsetWidth, h = container.offsetHeight;
         if (!w || !h) return;
@@ -525,7 +673,7 @@
       };
       window.addEventListener('resize', onResize);
 
-      // Full cleanup on page unload — prevents memory leaks
+      // ── Cleanup ───────────────────────────────────────────────────────
       const onUnload = () => {
         Render.stop(render); Runner.stop(runner); Engine.clear(engine);
         clearInterval(sleepTick); clearTimeout(warnTimer);
@@ -536,10 +684,10 @@
       window.addEventListener('beforeunload', onUnload);
 
       setShape('box');
+      setMaterial('wood');
       syncCount();
     } // end init()
 
-    // Wait for DOM if needed (safe for both inline and deferred usage)
     if (document.readyState === 'loading')
       document.addEventListener('DOMContentLoaded', boot);
     else
