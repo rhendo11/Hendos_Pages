@@ -116,11 +116,18 @@ Every app shares the same visual language, defined in `shared/css/base.css`.
 
 ## App Notes
 
+### Sandbox
+Matter.js 0.19.0 via CDN. Physics engine runs a fixed 60 fps timestep (`Runner.create({ isFixed: true, delta: 1000/60 })`). `enableSleeping: true` — bodies at rest consume no CPU. Sleeping bodies auto-purge every 3s when count exceeds 100 to maintain frame rate. Hard cap at 150 objects.
+
+Interaction: left-click on empty space spawns the active shape; left-click drag uses `MouseConstraint` to grab bodies; throw impulse on release is derived from the last 5 mouse position samples converted to Matter.js velocity (`screen px/s × (1/60) × 0.55`). Right-click deletes the body under cursor via `Query.point`. Scroll wheel and keys 1/2/3 cycle shapes.
+
+Canvas background is `'transparent'` — Matter.js uses `clearRect` each frame so the aurora shows through. Entire block (`#physics-sandbox-container`) is self-contained: scoped CSS, IIFE JS, zero global pollution, full cleanup on `beforeunload`. 15-issue milestone tracks future features.
+
 ### Bulletin Board
 `GET /bulletin` fetches all messages from Cloudflare KV (`messages` key, JSON array). `POST /bulletin` validates name (≤50 chars) + message (≤280 chars), prepends to array, caps at 100 entries, and sets a 10-minute rate-limit key per IP (`ratelimit-{ip}`, TTL 600s). `POST /bulletin/delete` removes a message by `id`. Card rotation derived from message ID hash (−1.2° to +1.2°). Name dot color hashed from name string across 8 accent presets. Each card has a × delete button. Requires `BULLETIN_KV` namespace bound in `wrangler.toml`.
 
 ### Daily Brief
-Three modes by time of day: **Morning** (6–11am), **Evening** (5–9pm), **Anytime** (all other hours). On load: geolocation → Open-Meteo weather → read `hendos-todos` + `hendos-calendar` localStorage → POST `/brief` to worker → typewriter render → POST `/speak` for TTS audio.
+Four modes by time of day: **Morning** (6–11am), **Anytime** (11am–5pm), **Evening** (5–9pm), **Night** (9pm–6am). On load: geolocation → Open-Meteo weather → read `hendos-todos` + `hendos-calendar` localStorage → POST `/brief` to worker → typewriter render → POST `/speak` for TTS audio.
 
 Weather-reactive aurora: WMO codes map to orb color palettes — clear (`#0ea5e9`), cloud (`#4f46e5`), fog (`#475569`), rain (`#7c3aed`), snow (`#67e8f9`), storm (`#dc2626`). Colors set via `--orb-1/2/3-color` CSS custom properties.
 
