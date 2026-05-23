@@ -119,9 +119,17 @@ Every app shares the same visual language, defined in `shared/css/base.css`.
 ### Sandbox
 Matter.js 0.19.0 via CDN. Physics engine runs a fixed 60 fps timestep (`Runner.create({ isFixed: true, delta: 1000/60 })`). `enableSleeping: true` — bodies at rest consume no CPU. Sleeping bodies auto-purge every 3s when count exceeds 100 to maintain frame rate. Hard cap at 150 objects.
 
-Interaction: left-click on empty space spawns the active shape; left-click drag uses `MouseConstraint` to grab bodies; throw impulse on release is derived from the last 5 mouse position samples converted to Matter.js velocity (`screen px/s × (1/60) × 0.55`). Right-click deletes the body under cursor via `Query.point`. Scroll wheel and keys 1/2/3 cycle shapes.
+**Shapes:** box (chamfered), circle, triangle, pentagon (5), hexagon (6) — all via `Bodies.polygon`. Keys 1–5 or scroll wheel to cycle.
 
-Canvas background is `'transparent'` — Matter.js uses `clearRect` each frame so the aurora shows through. Entire block (`#physics-sandbox-container`) is self-contained: scoped CSS, IIFE JS, zero global pollution, full cleanup on `beforeunload`. 15-issue milestone tracks future features.
+**Materials:** Wood (restitution 0.45, friction 0.55), Rubber (0.90 / 0.80), Ice (0.10 / 0.02), Glass (0.60 / 0.10) — each preset adjusts `restitution`, `friction`, and `frictionAir`.
+
+**Spawn size:** range slider (0.4×–2.0×) persisted to `localStorage` (`psc-size`). Base size is `Math.min(w,h) × 0.055 × multiplier`.
+
+**Object colors** read from the active design theme at init time — `getComputedStyle` reads `--accent`, `--accent-light`, `--accent-lighter`, `--orb-1/2/3-color`; `@property <color>` values are parsed from either hex or `rgb()` format.
+
+Interaction: left-click spawns; drag uses `MouseConstraint` (throw impulse from last 5 mouse samples: `screen px/s × (1/60) × 0.55`); right-click deletes via `Query.point`. Screenshot button saves the canvas as a PNG via `toDataURL`.
+
+Canvas background `#06060f` matches `--bg`. Floor and wall boundaries rendered via `afterRender` canvas 2D gradients keyed to `--accent`. Entire block (`#physics-sandbox-container`) is self-contained: scoped CSS, IIFE JS, zero global pollution, full cleanup on `beforeunload`.
 
 ### Bulletin Board
 `GET /bulletin` fetches all messages from Cloudflare KV (`messages` key, JSON array). `POST /bulletin` validates name (≤50 chars) + message (≤280 chars), prepends to array, caps at 100 entries, and sets a 10-minute rate-limit key per IP (`ratelimit-{ip}`, TTL 600s). `POST /bulletin/delete` removes a message by `id`. Card rotation derived from message ID hash (−1.2° to +1.2°). Name dot color hashed from name string across 8 accent presets. Each card has a × delete button. Requires `BULLETIN_KV` namespace bound in `wrangler.toml`.
