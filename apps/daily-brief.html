@@ -288,6 +288,7 @@
     const h = new Date().getHours();
     if (h >= 6  && h < 11) return 'morning';
     if (h >= 17 && h < 21) return 'evening';
+    if (h >= 21 || h < 6)  return 'night';
     return 'anytime';
   }
 
@@ -387,6 +388,7 @@
   function fallbackText(mode, weather, localData) {
     const greet = mode === 'morning' ? 'Good morning, Ryan.'
                 : mode === 'evening' ? 'Good evening, Ryan.'
+                : mode === 'night'   ? 'Still up, Ryan.'
                 :                      'Hey, Ryan.';
     const wx    = weather ? `It is ${weather.temp}°${weather.unit} and ${weather.condition.toLowerCase()}.` : '';
     const tasks = localData.active.length
@@ -528,6 +530,7 @@
       const mode = getMode();
       loadMsg.textContent = mode === 'morning'  ? 'Writing your morning…'
                           : mode === 'evening'   ? 'Composing your reflection…'
+                          : mode === 'night'     ? 'Writing your late night…'
                           :                        'Writing your brief…';
       const text = await callBrief(weather, localData);
       setCache(text);
@@ -547,7 +550,7 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  const MODE_LABELS = { morning: 'Morning Brief', evening: 'Evening Reflection', anytime: 'Daily Check-In' };
+  const MODE_LABELS = { morning: 'Morning Brief', evening: 'Evening Reflection', anytime: 'Daily Check-In', night: 'Late Night' };
   document.getElementById('mode-label').textContent = MODE_LABELS[getMode()];
 
   run();
