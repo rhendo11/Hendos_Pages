@@ -23,6 +23,7 @@ A curated collection of tools, apps, and experiences — built entirely with van
 | World Clock | apps/world-clock.html | ✅ Live | Live clocks for 60+ cities using Intl.DateTimeFormat — no API key, local timezone auto-detected, day/night indicators |
 | Currency Converter | apps/currency-converter.html | ✅ Live | Real-time exchange rates via Frankfurter API, 35+ currencies, 1-hour cache, quick pairs, comparison grid |
 | Calendar | apps/calendar.html | ✅ Live | Monthly calendar with event management — add/delete events with optional time, localStorage persistence, event pills on grid |
+| Sandbox | apps/sandbox.html | ✅ Live | 2D physics sandbox — spawn, drag, and throw boxes, circles, and triangles using Matter.js rigid-body physics; gravity, collisions, friction, and restitution |
 | Blackjack | apps/blackjack.html | 🔜 Coming soon | |
 | Solitaire | apps/solitaire.html | 🔜 Coming soon | |
 | Resume | apps/resume.html | 🔜 Coming soon | |
