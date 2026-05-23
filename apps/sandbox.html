@@ -264,7 +264,7 @@
           width:      container.offsetWidth  || 800,
           height:     container.offsetHeight || 500,
           wireframes: false,
-          background: 'transparent',
+          background: '#06060f',
         },
       });
 
@@ -454,6 +454,42 @@
           fpsEl.textContent = `${Math.round(fpsFrames * 1000 / (now - fpsLast))} fps`;
           fpsFrames = 0; fpsLast = now;
         }
+      });
+
+      // Draw floor and wall surfaces over the physics scene each frame.
+      // Uses canvas 2D context directly for gradient glow lines that sit
+      // exactly at the collision boundaries (y=H for floor, x=0/W for walls).
+      Events.on(render, 'afterRender', () => {
+        const ctx = render.context;
+        const w = cw(), h = ch();
+        const a = 'rgba(124,58,237,';   // accent purple — matches site midnight theme
+
+        // Floor: gradient fade + 1px glow line at the collision surface
+        const fg = ctx.createLinearGradient(0, h - 80, 0, h);
+        fg.addColorStop(0, a + '0)');
+        fg.addColorStop(1, a + '0.10)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, h - 80, w, 80);
+        ctx.fillStyle = a + '0.55)';
+        ctx.fillRect(0, h - 1, w, 1);
+
+        // Left wall: gradient fade + 1px glow line
+        const lg = ctx.createLinearGradient(0, 0, 28, 0);
+        lg.addColorStop(0, a + '0.09)');
+        lg.addColorStop(1, a + '0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, 28, h);
+        ctx.fillStyle = a + '0.45)';
+        ctx.fillRect(0, 0, 1, h);
+
+        // Right wall: gradient fade + 1px glow line
+        const rg = ctx.createLinearGradient(w - 28, 0, w, 0);
+        rg.addColorStop(0, a + '0)');
+        rg.addColorStop(1, a + '0.09)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(w - 28, 0, 28, h);
+        ctx.fillStyle = a + '0.45)';
+        ctx.fillRect(w - 1, 0, 1, h);
       });
 
       // Button wiring
