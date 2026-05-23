@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function(){
+      const t = localStorage.getItem('hendos-theme') || 'auto';
+      const h = new Date().getHours();
+      const auto = h>=6&&h<11?'ember':h>=11&&h<17?'ocean':h>=17&&h<21?'midnight':'eclipse';
+      document.documentElement.setAttribute('data-theme', t==='auto'?auto:(t.startsWith('#')?'custom':t));
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sandbox — Hendo's Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <!-- Matter.js physics engine -->
+  <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+  <style>
+    /* Full-viewport layout — topbar + sandbox fill 100vh with no scroll */
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { position: relative; z-index: 2; flex-shrink: 0; }
+    #physics-sandbox-container { flex: 1; min-height: 0; position: relative; }
+  </style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="topbar">
+  <a class="back" href="../index.html">← Home</a>
+  <span class="page-title">Sandbox</span>
+  <div style="width:60px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     EMBEDDABLE PHYSICS SANDBOX BLOCK
+     ─ Drop this entire <div> into any page.
+     ─ Requires Matter.js loaded first (or it self-loads from CDN).
+     ─ All CSS is scoped under #physics-sandbox-container.
+     ─ All JS runs inside an IIFE — zero global pollution.
+     ─ Size the container via CSS; canvas auto-fits.
+     ═══════════════════════════════════════════════════════════════════ -->
+<div id="physics-sandbox-container">
+
+  <style>
+    /* ── All rules scoped to #physics-sandbox-container ───────────── */
+    #physics-sandbox-container {
+      overflow: hidden;
+      touch-action: none;        /* hand all touch to Matter.js */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #psc-canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    #psc-canvas.grabbing { cursor: grabbing; }
+
+    /* ── Bottom control bar ── */
+    #psc-ui {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(6,6,15,0.72);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* Shape selector buttons */
+    #physics-sandbox-container [data-psc-shape] {
+      width: 44px; height: 44px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: rgba(255,255,255,0.35);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    #physics-sandbox-container [data-psc-shape]:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(167,139,250,0.3);
+      color: rgba(255,255,255,0.7);
+    }
+    #physics-sandbox-container [data-psc-shape].psc-active {
+      background: rgba(124,58,237,0.18);
+      border-color: rgba(124,58,237,0.5);
+      color: #a78bfa;
+      box-shadow: 0 0 14px rgba(124,58,237,0.18);
+    }
+
+    .psc-sep {
+      width: 1px; height: 22px;
+      background: rgba(255,255,255,0.07);
+      margin: 0 2px; flex-shrink: 0;
+    }
+
+    #psc-count {
+      font-family: system-ui, sans-serif;
+      font-size: 0.62rem; letter-spacing: 0.07em;
+      color: rgba(255,255,255,0.22);
+      font-variant-numeric: tabular-nums;
+      min-width: 52px; text-align: center;
+    }
+
+    #psc-fps {
+      font-family: system-ui, sans-serif;
+      font-size: 0.58rem; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.12);
+      font-variant-numeric: tabular-nums;
+      min-width: 38px; text-align: right;
+    }
+
+    #psc-reset {
+      padding: 5px 13px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 7px;
+      color: rgba(255,255,255,0.25);
+      font-family: system-ui, sans-serif;
+      font-size: 0.6rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    #psc-reset:hover {
+      border-color: rgba(239,68,68,0.35);
+      color: rgba(239,68,68,0.65);
+    }
+
+    /* Object limit warning — fades in/out */
+    #psc-warn {
+      position: absolute;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 14px;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 6px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.6rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(239,68,68,0.65);
+      white-space: nowrap;
+      z-index: 11;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    #psc-warn.psc-show { opacity: 1; }
+
+    /* Keyboard hint — bottom-left */
+    #psc-hint {
+      position: absolute;
+      bottom: 30px; left: 14px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.54rem; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.09);
+      line-height: 1.75; pointer-events: none;
+    }
+
+    @media (max-width: 520px) { #psc-hint, #psc-fps { display: none; } }
+  </style>
+
+  <canvas id="psc-canvas"></canvas>
+  <div id="psc-warn">Object limit reached</div>
+
+  <!-- Control bar: shape selector · count · reset · fps -->
+  <div id="psc-ui">
+    <button data-psc-shape="box" title="Box [1]">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2.5"/></svg>
+    </button>
+    <button data-psc-shape="circle" title="Circle [2]">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>
+    </button>
+    <button data-psc-shape="triangle" title="Triangle [3]">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 3 22 21 2 21"/></svg>
+    </button>
+    <div class="psc-sep"></div>
+    <span id="psc-count">0 / 150</span>
+    <div class="psc-sep"></div>
+    <button id="psc-reset">Reset</button>
+    <div class="psc-sep"></div>
+    <span id="psc-fps">-- fps</span>
+  </div>
+
+  <div id="psc-hint">
+    Click → spawn &nbsp;·&nbsp; Drag → throw<br>
+    Right-click → delete &nbsp;·&nbsp; 1 2 3 → shape
+  </div>
+
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════
+     Physics Sandbox — IIFE
+     Scoped to #physics-sandbox-container. Zero global pollution.
+     Registers cleanup on beforeunload.
+     ═══════════════════════════════════════════════════════════════════ */
+  (function () {
+    'use strict';
+
+    const CDN = 'https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js';
+
+    // Boot: use existing Matter.js or dynamically load from CDN
+    function boot() {
+      if (typeof Matter === 'undefined') {
+        const s = document.createElement('script');
+        s.src = CDN;
+        s.onload  = () => requestAnimationFrame(init);
+        s.onerror = () => {
+          const w = document.getElementById('psc-warn');
+          w.textContent = 'Physics engine unavailable';
+          w.classList.add('psc-show');
+        };
+        document.head.appendChild(s);
+      } else {
+        requestAnimationFrame(init);  // rAF ensures container has layout dimensions
+      }
+    }
+
+    function init() {
+      // ── PHYSICS SETUP ──────────────────────────────────────────────
+      const { Engine, Render, Runner, Bodies, Body, World,
+              Mouse, MouseConstraint, Events, Composite, Query } = Matter;
+
+      const container = document.getElementById('physics-sandbox-container');
+      const canvas    = document.getElementById('psc-canvas');
+      const countEl   = document.getElementById('psc-count');
+      const fpsEl     = document.getElementById('psc-fps');
+      const warnEl    = document.getElementById('psc-warn');
+
+      const cw = () => canvas.width;
+      const ch = () => canvas.height;
+
+      // enableSleeping: bodies at rest use no CPU
+      const engine = Engine.create({ enableSleeping: true });
+
+      // background: 'transparent' → Matter uses clearRect each frame
+      // so the aurora CSS background shows through the canvas
+      const render = Render.create({
+        canvas,
+        engine,
+        options: {
+          width:      container.offsetWidth  || 800,
+          height:     container.offsetHeight || 500,
+          wireframes: false,
+          background: 'transparent',
+        },
+      });
+
+      // Fixed 60 fps timestep for stable, deterministic physics
+      const runner = Runner.create({ isFixed: true, delta: 1000 / 60 });
+      Render.run(render);
+      Runner.run(runner, engine);
+
+      // ── WORLD BOUNDARIES ──────────────────────────────────────────
+      const WALL = 80;
+      let walls  = [];
+
+      function buildWalls() {
+        const w = cw(), h = ch();
+        const o = { isStatic: true, label: 'wall', render: { visible: false } };
+        return [
+          Bodies.rectangle(w / 2,         h + WALL / 2, w * 3, WALL,  o),  // floor
+          Bodies.rectangle(w / 2,        -WALL / 2,     w * 3, WALL,  o),  // ceiling
+          Bodies.rectangle(-WALL / 2,     h / 2,        WALL,  h * 3, o),  // left
+          Bodies.rectangle(w + WALL / 2,  h / 2,        WALL,  h * 3, o),  // right
+        ];
+      }
+      walls = buildWalls();
+      World.add(engine.world, walls);
+
+      // ── INPUT HANDLING ─────────────────────────────────────────────
+      const COLORS = [
+        '#7c3aed','#8b5cf6','#a78bfa','#6d28d9',
+        '#2563eb','#3b82f6','#60a5fa',
+        '#0891b2','#06b6d4','#22d3ee',
+        '#4f46e5','#6366f1','#818cf8',
+      ];
+
+      const MAX = 150;
+      let activeShape = 'box';
+      let isDragging  = false;  // a Matter.js drag is active
+      let hadDrag     = false;  // drag occurred during this mouse press
+      let mouseHist   = [];     // mouse position samples for throw velocity
+
+      // Matter.js mouse constraint handles body picking and dragging
+      const mjs    = Mouse.create(canvas);
+      const mConst = MouseConstraint.create(engine, {
+        mouse: mjs,
+        constraint: { stiffness: 0.25, damping: 0.1, render: { visible: false } },
+      });
+      World.add(engine.world, mConst);
+      render.mouse = mjs;
+
+      // Sample mouse position each physics step during a drag
+      Events.on(engine, 'afterUpdate', () => {
+        if (!isDragging) return;
+        mouseHist.push({ x: mjs.position.x, y: mjs.position.y, t: performance.now() });
+        if (mouseHist.length > 14) mouseHist.shift();
+      });
+
+      Events.on(mConst, 'startdrag', () => {
+        isDragging = hadDrag = true;
+        mouseHist  = [];
+        canvas.classList.add('grabbing');
+      });
+
+      Events.on(mConst, 'enddrag', e => {
+        // Convert recent mouse velocity into a throw impulse
+        if (e.body && mouseHist.length >= 3) {
+          const tail = mouseHist.slice(-5);
+          const a = tail[0], b = tail[tail.length - 1];
+          const dt = Math.max((b.t - a.t) / 1000, 0.004);
+          // Scale: screen px/s → Matter.js px/step at 60fps (damped slightly)
+          const scale = (1 / 60) * 0.55;
+          Body.setVelocity(e.body, {
+            x: ((b.x - a.x) / dt) * scale,
+            y: ((b.y - a.y) / dt) * scale,
+          });
+        }
+        isDragging = false;
+        mouseHist  = [];
+        canvas.classList.remove('grabbing');
+      });
+
+      // Spawn on click only when the mouse hasn't dragged a body
+      let clickPos = null, didMove = false;
+
+      canvas.addEventListener('mousedown', e => {
+        e.stopPropagation();  // don't bubble scroll or other parent handlers
+        if (e.button === 0) { clickPos = { x: e.offsetX, y: e.offsetY }; didMove = false; }
+        if (e.button === 2) { e.preventDefault(); deleteAt(e.offsetX, e.offsetY); }
+      });
+
+      canvas.addEventListener('mousemove', e => {
+        if (clickPos && Math.hypot(e.offsetX - clickPos.x, e.offsetY - clickPos.y) > 8)
+          didMove = true;
+      });
+
+      canvas.addEventListener('mouseup', e => {
+        if (e.button === 0 && clickPos && !didMove && !hadDrag)
+          spawnAt(clickPos.x, clickPos.y);
+        clickPos = null; didMove = false; hadDrag = false;
+      });
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+      // Keyboard: 1/2/3 switch shapes
+      const onKey = e => {
+        if (e.key === '1') setShape('box');
+        if (e.key === '2') setShape('circle');
+        if (e.key === '3') setShape('triangle');
+      };
+      document.addEventListener('keydown', onKey);
+
+      // Scroll over canvas cycles shapes without hijacking page scroll
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const list = ['box', 'circle', 'triangle'];
+        setShape(list[(list.indexOf(activeShape) + (e.deltaY > 0 ? 1 : -1) + 3) % 3]);
+      }, { passive: false });
+
+      // Touch: only block propagation on single-touch (preserves pinch-zoom / two-finger scroll)
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) e.stopPropagation();
+      }, { passive: true });
+
+      // ── RENDERING ─────────────────────────────────────────────────
+      function spawnAt(x, y) {
+        if (nonStatic().length >= MAX) { flashWarn(); return; }
+
+        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        // Size relative to canvas width so objects feel right on any screen
+        const base  = Math.min(cw(), ch()) * 0.055;
+        const size  = base * (0.7 + Math.random() * 0.6);
+        const opts  = {
+          restitution: 0.45, friction: 0.55, frictionAir: 0.012,
+          render: { fillStyle: color + 'dd', strokeStyle: color, lineWidth: 1 },
+        };
+
+        let body;
+        if (activeShape === 'box') {
+          // Slight aspect ratio variation + chamfered corners
+          body = Bodies.rectangle(x, y, size, size * (0.8 + Math.random() * 0.4),
+            { ...opts, chamfer: { radius: 3 } });
+          Body.setAngle(body, (Math.random() - 0.5) * 0.5);
+        } else if (activeShape === 'circle') {
+          body = Bodies.circle(x, y, size * 0.6, opts);
+        } else {
+          // Polygon with 3 sides = equilateral triangle
+          body = Bodies.polygon(x, y, 3, size * 0.9, opts);
+          Body.setAngle(body, Math.random() * Math.PI * 2);
+        }
+
+        World.add(engine.world, body);
+        syncCount();
+      }
+
+      function deleteAt(x, y) {
+        const hit = Query.point(nonStatic(), { x, y });
+        if (hit.length) { World.remove(engine.world, hit[0]); syncCount(); }
+      }
+
+      function nonStatic() {
+        return Composite.allBodies(engine.world).filter(b => !b.isStatic);
+      }
+
+      // ── UI & UTILS ────────────────────────────────────────────────
+      function setShape(s) {
+        activeShape = s;
+        container.querySelectorAll('[data-psc-shape]').forEach(btn =>
+          btn.classList.toggle('psc-active', btn.dataset.pscShape === s)
+        );
+      }
+
+      function syncCount() {
+        countEl.textContent = `${nonStatic().length} / ${MAX}`;
+      }
+
+      let warnTimer = null;
+      function flashWarn() {
+        warnEl.classList.add('psc-show');
+        clearTimeout(warnTimer);
+        warnTimer = setTimeout(() => warnEl.classList.remove('psc-show'), 1800);
+      }
+
+      // FPS — sampled once per second via afterRender event
+      let fpsFrames = 0, fpsLast = performance.now();
+      Events.on(render, 'afterRender', () => {
+        fpsFrames++;
+        const now = performance.now();
+        if (now - fpsLast >= 1000) {
+          fpsEl.textContent = `${Math.round(fpsFrames * 1000 / (now - fpsLast))} fps`;
+          fpsFrames = 0; fpsLast = now;
+        }
+      });
+
+      // Button wiring
+      container.querySelectorAll('[data-psc-shape]').forEach(btn =>
+        btn.addEventListener('click', () => setShape(btn.dataset.pscShape))
+      );
+      document.getElementById('psc-reset').addEventListener('click', () => {
+        nonStatic().forEach(b => World.remove(engine.world, b));
+        syncCount();
+      });
+
+      // Every 3s: remove sleeping bodies when crowded + purge escapees
+      const sleepTick = setInterval(() => {
+        const bodies = nonStatic();
+        if (bodies.length > 100)
+          bodies.filter(b => b.isSleeping).slice(0, 5)
+                .forEach(b => World.remove(engine.world, b));
+        bodies.filter(b => b.position.y > ch() + 300)
+              .forEach(b => World.remove(engine.world, b));
+        syncCount();
+      }, 3000);
+
+      // Resize: fit canvas to container, rebuild walls
+      const onResize = () => {
+        const w = container.offsetWidth, h = container.offsetHeight;
+        if (!w || !h) return;
+        render.canvas.width  = w; render.canvas.height  = h;
+        render.options.width = w; render.options.height = h;
+        Render.lookAt(render, { min: { x: 0, y: 0 }, max: { x: w, y: h } });
+        World.remove(engine.world, walls);
+        walls = buildWalls();
+        World.add(engine.world, walls);
+      };
+      window.addEventListener('resize', onResize);
+
+      // Full cleanup on page unload — prevents memory leaks
+      const onUnload = () => {
+        Render.stop(render); Runner.stop(runner); Engine.clear(engine);
+        clearInterval(sleepTick); clearTimeout(warnTimer);
+        document.removeEventListener('keydown', onKey);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('beforeunload', onUnload);
+      };
+      window.addEventListener('beforeunload', onUnload);
+
+      setShape('box');
+      syncCount();
+    } // end init()
+
+    // Wait for DOM if needed (safe for both inline and deferred usage)
+    if (document.readyState === 'loading')
+      document.addEventListener('DOMContentLoaded', boot);
+    else
+      boot();
+
+  })();
+  </script>
+
+</div>
+<!-- ═══ END PHYSICS SANDBOX BLOCK ═══ -->
+
+</body>
+</html>
